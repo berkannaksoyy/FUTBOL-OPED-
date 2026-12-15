@@ -6,167 +6,237 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Berkan'ın Çiftliği</title>
 
 <style>
 
-* {
+*{box-sizing:border-box}
 
-    box-sizing: border-box;
+body{
 
-}
+margin:0;
 
-body {
+font-family:Arial,sans-serif;
 
-    margin: 0;
+background:#260b17;
 
-    font-family: Arial, sans-serif;
-
-    background: #260b16;
-
-    color: #fff1cf;
+color:#fff0d2;
 
 }
 
-header {
+header{
 
-    text-align: center;
+padding:35px 15px;
 
-    padding: 35px 15px;
+text-align:center;
 
-    background: linear-gradient(135deg, #541329, #a43b20);
+background:linear-gradient(135deg,#521329,#922c30,#c05227);
 
-    border-bottom: 4px solid #e8a928;
-
-}
-
-header h1 {
-
-    font-size: 32px;
-
-    color: #ffd45c;
-
-    margin: 5px;
+border-bottom:3px solid #e6ad36;
 
 }
 
-header p {
+.logo{
 
-    color: #ffcf9b;
+font-size:30px;
 
-}
+font-weight:900;
 
-.container {
+color:#ffd45b;
 
-    max-width: 850px;
-
-    margin: auto;
-
-    padding: 20px;
+letter-spacing:1px;
 
 }
 
-.card {
+.subtitle{
 
-    background: #451426;
+color:#ffcf9b;
 
-    border: 1px solid #9c4930;
-
-    border-radius: 16px;
-
-    padding: 22px;
-
-    margin: 16px 0;
-
-    text-align: center;
+margin-top:10px;
 
 }
 
-button {
+.container{
 
-    background: #e6aa32;
+max-width:850px;
 
-    color: #35101a;
+margin:auto;
 
-    border: none;
-
-    border-radius: 10px;
-
-    padding: 14px 22px;
-
-    font-size: 16px;
-
-    font-weight: bold;
-
-    margin: 7px;
-
-    cursor: pointer;
+padding:20px;
 
 }
 
-button:hover {
+.card{
 
-    background: #ffca55;
+background:linear-gradient(145deg,#50172c,#391020);
 
-}
+border:1px solid #a34c3d;
 
-input {
+border-radius:18px;
 
-    padding: 14px;
+padding:23px;
 
-    border-radius: 9px;
+margin-bottom:18px;
 
-    border: none;
-
-    font-size: 17px;
-
-    width: 85%;
-
-    max-width: 300px;
-
-    margin: 12px;
+box-shadow:0 8px 25px #16050b66;
 
 }
 
-.hidden {
+h2{
 
-    display: none;
+color:#ffd05b;
 
-}
-
-h2 {
-
-    color: #ffc84e;
+margin-top:0;
 
 }
 
-#message {
+.welcome{
 
-    color: #ffb0a0;
+text-align:center;
 
-}
-
-.game {
-
-    background: #642038;
-
-    padding: 20px;
-
-    border-radius: 14px;
-
-    margin: 12px 0;
+padding:30px 15px;
 
 }
 
-footer {
+.welcome h2{
 
-    text-align: center;
+font-size:25px;
 
-    padding: 25px;
+}
 
-    color: #c99c80;
+.game-card{
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+text-align:left;
+
+transition:.2s;
+
+}
+
+.game-card:hover{
+
+transform:scale(1.02);
+
+border-color:#ffc64d;
+
+}
+
+.icon{
+
+font-size:42px;
+
+}
+
+.game-info{
+
+flex:1;
+
+}
+
+.game-info h3{
+
+color:#ffd05b;
+
+margin:0 0 8px;
+
+}
+
+.game-info p{
+
+font-size:14px;
+
+color:#e6c8ae;
+
+margin:0;
+
+}
+
+button{
+
+background:#e9b33d;
+
+color:#35101c;
+
+border:none;
+
+border-radius:11px;
+
+padding:13px 19px;
+
+font-weight:bold;
+
+font-size:15px;
+
+cursor:pointer;
+
+margin-top:12px;
+
+}
+
+button:active{
+
+transform:scale(.96);
+
+}
+
+button:hover{
+
+background:#ffd36a;
+
+}
+
+input{
+
+width:100%;
+
+max-width:300px;
+
+padding:14px;
+
+border-radius:10px;
+
+border:none;
+
+font-size:16px;
+
+margin:10px 0;
+
+}
+
+.center{text-align:center}
+
+.hidden{display:none!important}
+
+.option{
+
+display:block;
+
+width:100%;
+
+margin:12px 0;
+
+padding:16px;
+
+font-size:17px;
+
+}
+
+footer{
+
+text-align:center;
+
+padding:25px;
+
+color:#c69c7f;
+
+font-size:13px;
 
 }
 
@@ -178,231 +248,427 @@ footer {
 
 <header>
 
-    <h1>🌾 BERKAN'IN ÇİFTLİĞİ</h1>
+<div class="logo">🌾 BERKAN'IN ÇİFTLİĞİ</div>
 
-    <p>Çiftliğe hoş geldin!</p>
+<div class="subtitle">Çiftliğe hoş geldin!</div>
 
 </header>
 
 <div class="container">
 
-<div id="login" class="card">
+<section id="login" class="card center welcome">
 
-    <h2>🔐 Çiftliğe Giriş</h2>
+<h2>🔐 Çiftliğe Giriş</h2>
 
-    <p>Girmek için çiftlik şifresini yaz.</p>
+<p>Çiftlik kapısından geçmek için şifreni gir.</p>
 
-    <input type="password" id="password"
+<input type="password" id="password"
 
-    placeholder="Çiftlik şifresi">
+placeholder="Çiftlik şifresi">
 
-    <br>
+<br>
 
-    <button onclick="login()">Çiftliğe Gir</button>
+<button onclick="login()">ÇİFTLİĞE GİR</button>
 
-    <p id="message"></p>
+<p id="message"></p>
+
+</section>
+
+<main id="home" class="hidden">
+
+<section class="card welcome">
+
+<h2>🐓 Hoş Geldin!</h2>
+
+<p>Çiftlikte bugün hangi maceraya atılacaksın?</p>
+
+</section>
+
+<div class="card game-card">
+
+<div class="icon">🏆</div>
+
+<div class="game-info">
+
+<h3>UWUFUFU ARENA</h3>
+
+<p>İki seçenekten birini seç, şampiyonunu belirle!</p>
+
+<button onclick="startTournament()">OYNAMAYA BAŞLA</button>
+
+</div>
 
 </div>
 
-<div id="home" class="hidden">
+<div class="card game-card">
 
-    <div class="card">
+<div class="icon">⚽</div>
 
-        <h2>🐓 Hoş Geldin!</h2>
+<div class="game-info">
 
-        <p>Bugün çiftlikte hangi oyunu oynayacağız?</p>
+<h3>FUTBOLCU AVI</h3>
 
-    </div>
+<p>Kariyer bilgilerinden futbolcuyu bul!</p>
 
-    <div class="game">
-
-        <h2>⚽ Futbolcu Avı</h2>
-
-        <p>Kariyerinden futbolcuları tahmin et!</p>
-
-        <button onclick="football()">Oyuna Git</button>
-
-    </div>
-
-    <div class="game">
-
-        <h2>🧠 Quiz Tarlası</h2>
-
-        <p>Bilgini test etmeye hazır mısın?</p>
-
-        <button onclick="quiz()">Oyuna Git</button>
-
-    </div>
-
-    <div class="game">
-
-        <h2>🏆 Eleme Turnuvası</h2>
-
-        <p>İki seçenekten birini seç, şampiyonu bul!</p>
-
-        <button onclick="tournament()">Oyuna Git</button>
-
-    </div>
-
-    <div id="play" class="card hidden"></div>
+<button onclick="football()">OYNAMAYA BAŞLA</button>
 
 </div>
+
+</div>
+
+<div class="card game-card">
+
+<div class="icon">🧠</div>
+
+<div class="game-info">
+
+<h3>QUIZ TARLASI</h3>
+
+<p>Bilgini test et, soruları cevapla!</p>
+
+<button onclick="quiz()">OYNAMAYA BAŞLA</button>
+
+</div>
+
+</div>
+
+<div class="card game-card">
+
+<div class="icon">😂</div>
+
+<div class="game-info">
+
+<h3>KİMİ SEÇERSİN?</h3>
+
+<p>İki seçenek, tek tercih!</p>
+
+<button onclick="startTournament()">OYNAMAYA BAŞLA</button>
+
+</div>
+
+</div>
+
+<section id="play" class="card center hidden"></section>
+
+</main>
 
 </div>
 
 <footer>
 
-    🌾 Berkan'ın Çiftliği © 2026
+🌾 BERKAN'IN ÇİFTLİĞİ
+
+<br><br>
+
+Burada eğlence hiç bitmez!
 
 </footer>
 
 <script>
 
-const FARM_PASSWORD = "BERKAN123";
+const PASSWORD="BERKAN123";
 
-function login() {
+function login(){
 
-    let pass = document.getElementById("password").value;
+let p=document.getElementById("password").value;
 
-    if(pass === FARM_PASSWORD) {
+if(p===PASSWORD){
 
-        document.getElementById("login").classList.add("hidden");
+document.getElementById("login").classList.add("hidden");
 
-        document.getElementById("home").classList.remove("hidden");
+document.getElementById("home").classList.remove("hidden");
 
-    } else {
+}else{
 
-        document.getElementById("message").innerText =
-
-        "Yanlış şifre! Tekrar dene.";
-
-    }
+document.getElementById("message").innerText="Yanlış şifre! Tekrar dene.";
 
 }
 
-function football() {
+}
 
-    showGame(`
+function show(html){
 
-    <h2>⚽ Futbolcu Avı</h2>
+let el=document.getElementById("play");
 
-    <p>Bu oyun yakında geliştirilecek!</p>
+el.innerHTML=html;
 
-    <button onclick="home()">Ana Sayfa</button>
+el.classList.remove("hidden");
 
-    `);
+el.scrollIntoView({behavior:"smooth"});
 
 }
 
-function quiz() {
+function home(){
 
-    showGame(`
-
-    <h2>🧠 Quiz Tarlası</h2>
-
-    <p>Türkiye'nin en büyük futbol kulübü hangi şehirdedir?</p>
-
-    <button onclick="answer('İstanbul')">İstanbul</button>
-
-    <button onclick="answer('Ankara')">Ankara</button>
-
-    <button onclick="answer('İzmir')">İzmir</button>
-
-    <div id="result"></div>
-
-    <button onclick="home()">Ana Sayfa</button>
-
-    `);
+document.getElementById("play").classList.add("hidden");
 
 }
 
-function answer(a) {
+let players=[
 
-    document.getElementById("result").innerHTML =
+["Messi","Ronaldo"],
 
-    a === "İstanbul" ? "🎉 Doğru!" : "❌ Tekrar dene!";
+["Neymar","Mbappe"],
 
-}
+["Haaland","Lewandowski"],
 
-let choices = [
-
-    ["Messi", "Ronaldo"],
-
-    ["Neymar", "Mbappe"],
-
-    ["Haaland", "Lewandowski"],
-
-    ["Salah", "Vinicius"]
+["Salah","Vinicius"]
 
 ];
 
-let round = 0;
+let round=0;
 
-function tournament() {
+let winner="";
 
-    round = 0;
+function startTournament(){
 
-    nextRound();
+round=0;
 
-}
-
-function nextRound() {
-
-    if(round >= choices.length) {
-
-        showGame(`
-
-        <h2>🏆 Turnuva Bitti!</h2>
-
-        <p>Seçimlerin tamamlandı!</p>
-
-        <button onclick="home()">Ana Sayfa</button>
-
-        `);
-
-        return;
-
-    }
-
-    let pair = choices[round];
-
-    showGame(`
-
-    <h2>🏆 Hangisini Seçiyorsun?</h2>
-
-    <h3>${pair[0]} mi, ${pair[1]} mi?</h3>
-
-    <button onclick="pick('${pair[0]}')">${pair[0]}</button>
-
-    <button onclick="pick('${pair[1]}')">${pair[1]}</button>
-
-    `);
+nextRound();
 
 }
 
-function pick(name) {
+function nextRound(){
 
-    round++;
+if(round>=players.length){
 
-    nextRound();
+show(`
+
+<h2>🏆 TURNUVA BİTTİ!</h2>
+
+<p>Son seçim: <b>${winner}</b></p>
+
+<h3>Şampiyonun belli oldu!</h3>
+
+<button onclick="startTournament()">TEKRAR OYNA</button>
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
+
+return;
 
 }
 
-function showGame(content) {
+let pair=players[round];
 
-    let play = document.getElementById("play");
+show(`
 
-    play.innerHTML = content;
+<h2>🏆 HANGİSİNİ SEÇERSİN?</h2>
 
-    play.classList.remove("hidden");
+<p>${round+1}. Tur</p>
 
-    play.scrollIntoView({behavior:"smooth"});
+<button class="option" onclick="pick(0)">${pair[0]}</button>
+
+<h3>VS</h3>
+
+<button class="option" onclick="pick(1)">${pair[1]}</button>
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
 
 }
 
-function home() {
+function pick(i){
 
-    document.getElementById("play").classList.add("hidden");
+winner=players[round][i];
+
+round++;
+
+nextRound();
+
+}
+
+let footballQuestions=[
+
+{
+
+question:"Barcelona ve PSG formaları giydi. Brezilyalı yıldız kim?",
+
+answer:"Neymar",
+
+options:["Neymar","Kaka","Ronaldinho","Vinicius"]
+
+},
+
+{
+
+question:"Liverpool'da uzun yıllar oynadı. Mısırlı yıldız kim?",
+
+answer:"Mohamed Salah",
+
+options:["Sadio Mane","Mohamed Salah","Mahrez","Hakim Ziyech"]
+
+},
+
+{
+
+question:"Tottenham ve Real Madrid formaları giydi. Galli futbolcu kim?",
+
+answer:"Gareth Bale",
+
+options:["Aaron Ramsey","Gareth Bale","Giggs","Robben"]
+
+}
+
+];
+
+let fq=0;
+
+function football(){
+
+fq=0;
+
+showFootball();
+
+}
+
+function showFootball(){
+
+if(fq>=footballQuestions.length){
+
+show(`
+
+<h2>⚽ FUTBOLCU AVI BİTTİ!</h2>
+
+<button onclick="football()">TEKRAR OYNA</button>
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
+
+return;
+
+}
+
+let q=footballQuestions[fq];
+
+show(`
+
+<h2>⚽ FUTBOLCU AVI</h2>
+
+<p>${q.question}</p>
+
+${q.options.map(x=>`<button class="option" onclick="footballAnswer('${x}')">${x}</button>`).join("")}
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
+
+}
+
+function footballAnswer(a){
+
+let correct=footballQuestions[fq].answer;
+
+fq++;
+
+show(`
+
+<h2>${a===correct?"🎉 DOĞRU!":"❌ YANLIŞ!"}</h2>
+
+<p>Doğru cevap: ${correct}</p>
+
+<button onclick="showFootball()">SONRAKİ SORU</button>
+
+`);
+
+}
+
+let questions=[
+
+{
+
+q:"Dünyanın en büyük okyanusu hangisidir?",
+
+a:["Atlas","Hint","Pasifik","Arktik"],
+
+c:"Pasifik"
+
+},
+
+{
+
+q:"Bir futbol maçında normal sürede kaç dakika vardır?",
+
+a:["60","75","90","120"],
+
+c:"90"
+
+},
+
+{
+
+q:"Güneş sisteminin en büyük gezegeni hangisidir?",
+
+a:["Mars","Jüpiter","Venüs","Dünya"],
+
+c:"Jüpiter"
+
+}
+
+];
+
+let qi=0;
+
+function quiz(){
+
+qi=0;
+
+showQuiz();
+
+}
+
+function showQuiz(){
+
+if(qi>=questions.length){
+
+show(`
+
+<h2>🧠 QUIZ TAMAMLANDI!</h2>
+
+<button onclick="quiz()">TEKRAR OYNA</button>
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
+
+return;
+
+}
+
+let q=questions[qi];
+
+show(`
+
+<h2>🧠 QUIZ TARLASI</h2>
+
+<p>${q.q}</p>
+
+${q.a.map(x=>`<button class="option" onclick="quizAnswer('${x}')">${x}</button>`).join("")}
+
+<button onclick="home()">ANA SAYFA</button>
+
+`);
+
+}
+
+function quizAnswer(a){
+
+let correct=questions[qi].c;
+
+qi++;
+
+show(`
+
+<h2>${a===correct?"🎉 DOĞRU CEVAP!":"❌ YANLIŞ CEVAP!"}</h2>
+
+<p>Doğru cevap: ${correct}</p>
+
+<button onclick="showQuiz()">DEVAM ET</button>
+
+`);
 
 }
 
