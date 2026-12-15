@@ -1,679 +1,169 @@
 <!DOCTYPE html>
-
 <html lang="tr">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Berkan'ın Çiftliği</title>
-
-<style>
-
-*{box-sizing:border-box}
-
-body{
-
-margin:0;
-
-font-family:Arial,sans-serif;
-
-background:#260b17;
-
-color:#fff0d2;
-
-}
-
-header{
-
-padding:35px 15px;
-
-text-align:center;
-
-background:linear-gradient(135deg,#521329,#922c30,#c05227);
-
-border-bottom:3px solid #e6ad36;
-
-}
-
-.logo{
-
-font-size:30px;
-
-font-weight:900;
-
-color:#ffd45b;
-
-letter-spacing:1px;
-
-}
-
-.subtitle{
-
-color:#ffcf9b;
-
-margin-top:10px;
-
-}
-
-.container{
-
-max-width:850px;
-
-margin:auto;
-
-padding:20px;
-
-}
-
-.card{
-
-background:linear-gradient(145deg,#50172c,#391020);
-
-border:1px solid #a34c3d;
-
-border-radius:18px;
-
-padding:23px;
-
-margin-bottom:18px;
-
-box-shadow:0 8px 25px #16050b66;
-
-}
-
-h2{
-
-color:#ffd05b;
-
-margin-top:0;
-
-}
-
-.welcome{
-
-text-align:center;
-
-padding:30px 15px;
-
-}
-
-.welcome h2{
-
-font-size:25px;
-
-}
-
-.game-card{
-
-display:flex;
-
-align-items:center;
-
-gap:15px;
-
-text-align:left;
-
-transition:.2s;
-
-}
-
-.game-card:hover{
-
-transform:scale(1.02);
-
-border-color:#ffc64d;
-
-}
-
-.icon{
-
-font-size:42px;
-
-}
-
-.game-info{
-
-flex:1;
-
-}
-
-.game-info h3{
-
-color:#ffd05b;
-
-margin:0 0 8px;
-
-}
-
-.game-info p{
-
-font-size:14px;
-
-color:#e6c8ae;
-
-margin:0;
-
-}
-
-button{
-
-background:#e9b33d;
-
-color:#35101c;
-
-border:none;
-
-border-radius:11px;
-
-padding:13px 19px;
-
-font-weight:bold;
-
-font-size:15px;
-
-cursor:pointer;
-
-margin-top:12px;
-
-}
-
-button:active{
-
-transform:scale(.96);
-
-}
-
-button:hover{
-
-background:#ffd36a;
-
-}
-
-input{
-
-width:100%;
-
-max-width:300px;
-
-padding:14px;
-
-border-radius:10px;
-
-border:none;
-
-font-size:16px;
-
-margin:10px 0;
-
-}
-
-.center{text-align:center}
-
-.hidden{display:none!important}
-
-.option{
-
-display:block;
-
-width:100%;
-
-margin:12px 0;
-
-padding:16px;
-
-font-size:17px;
-
-}
-
-footer{
-
-text-align:center;
-
-padding:25px;
-
-color:#c69c7f;
-
-font-size:13px;
-
-}
-
-</style>
-
-</head>
-
-<body>
-
-<header>
-
-<div class="logo">🌾 BERKAN'IN ÇİFTLİĞİ</div>
-
-<div class="subtitle">Çiftliğe hoş geldin!</div>
-
-</header>
-
-<div class="container">
-
-<section id="login" class="card center welcome">
-
-<h2>🔐 Çiftliğe Giriş</h2>
-
-<p>Çiftlik kapısından geçmek için şifreni gir.</p>
-
-<input type="password" id="password"
-
-placeholder="Çiftlik şifresi">
-
-<br>
-
-<button onclick="login()">ÇİFTLİĞE GİR</button>
-
-<p id="message"></p>
-
-</section>
-
-<main id="home" class="hidden">
-
-<section class="card welcome">
-
-<h2>🐓 Hoş Geldin!</h2>
-
-<p>Çiftlikte bugün hangi maceraya atılacaksın?</p>
-
-</section>
-
-<div class="card game-card">
-
-<div class="icon">🏆</div>
-
-<div class="game-info">
-
-<h3>UWUFUFU ARENA</h3>
-
-<p>İki seçenekten birini seç, şampiyonunu belirle!</p>
-
-<button onclick="startTournament()">OYNAMAYA BAŞLA</button>
-
-</div>
-
-</div>
-
-<div class="card game-card">
-
-<div class="icon">⚽</div>
-
-<div class="game-info">
-
-<h3>FUTBOLCU AVI</h3>
-
-<p>Kariyer bilgilerinden futbolcuyu bul!</p>
-
-<button onclick="football()">OYNAMAYA BAŞLA</button>
-
-</div>
-
-</div>
-
-<div class="card game-card">
-
-<div class="icon">🧠</div>
-
-<div class="game-info">
-
-<h3>QUIZ TARLASI</h3>
-
-<p>Bilgini test et, soruları cevapla!</p>
-
-<button onclick="quiz()">OYNAMAYA BAŞLA</button>
-
-</div>
-
-</div>
-
-<div class="card game-card">
-
-<div class="icon">😂</div>
-
-<div class="game-info">
-
-<h3>KİMİ SEÇERSİN?</h3>
-
-<p>İki seçenek, tek tercih!</p>
-
-<button onclick="startTournament()">OYNAMAYA BAŞLA</button>
-
-</div>
-
-</div>
-
-<section id="play" class="card center hidden"></section>
-
-</main>
-
-</div>
-
-<footer>
-
-🌾 BERKAN'IN ÇİFTLİĞİ
-
-<br><br>
-
-Burada eğlence hiç bitmez!
-
-</footer>
-
-<script>
-
-const PASSWORD="BERKAN123";
-
-function login(){
-
-let p=document.getElementById("password").value;
-
-if(p===PASSWORD){
-
-document.getElementById("login").classList.add("hidden");
-
-document.getElementById("home").classList.remove("hidden");
-
-}else{
-
-document.getElementById("message").innerText="Yanlış şifre! Tekrar dene.";
-
-}
-
-}
-
-function show(html){
-
-let el=document.getElementById("play");
-
-el.innerHTML=html;
-
-el.classList.remove("hidden");
-
-el.scrollIntoView({behavior:"smooth"});
-
-}
-
-function home(){
-
-document.getElementById("play").classList.add("hidden");
-
-}
-
-let players=[
-
-["Messi","Ronaldo"],
-
-["Neymar","Mbappe"],
-
-["Haaland","Lewandowski"],
-
-["Salah","Vinicius"]
-
-];
-
-let round=0;
-
-let winner="";
-
-function startTournament(){
-
-round=0;
-
-nextRound();
-
-}
-
-function nextRound(){
-
-if(round>=players.length){
-
-show(`
-
-<h2>🏆 TURNUVA BİTTİ!</h2>
-
-<p>Son seçim: <b>${winner}</b></p>
-
-<h3>Şampiyonun belli oldu!</h3>
-
-<button onclick="startTournament()">TEKRAR OYNA</button>
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-return;
-
-}
-
-let pair=players[round];
-
-show(`
-
-<h2>🏆 HANGİSİNİ SEÇERSİN?</h2>
-
-<p>${round+1}. Tur</p>
-
-<button class="option" onclick="pick(0)">${pair[0]}</button>
-
-<h3>VS</h3>
-
-<button class="option" onclick="pick(1)">${pair[1]}</button>
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-}
-
-function pick(i){
-
-winner=players[round][i];
-
-round++;
-
-nextRound();
-
-}
-
-let footballQuestions=[
-
-{
-
-question:"Barcelona ve PSG formaları giydi. Brezilyalı yıldız kim?",
-
-answer:"Neymar",
-
-options:["Neymar","Kaka","Ronaldinho","Vinicius"]
-
-},
-
-{
-
-question:"Liverpool'da uzun yıllar oynadı. Mısırlı yıldız kim?",
-
-answer:"Mohamed Salah",
-
-options:["Sadio Mane","Mohamed Salah","Mahrez","Hakim Ziyech"]
-
-},
-
-{
-
-question:"Tottenham ve Real Madrid formaları giydi. Galli futbolcu kim?",
-
-answer:"Gareth Bale",
-
-options:["Aaron Ramsey","Gareth Bale","Giggs","Robben"]
-
-}
-
-];
-
-let fq=0;
-
-function football(){
-
-fq=0;
-
-showFootball();
-
-}
-
-function showFootball(){
-
-if(fq>=footballQuestions.length){
-
-show(`
-
-<h2>⚽ FUTBOLCU AVI BİTTİ!</h2>
-
-<button onclick="football()">TEKRAR OYNA</button>
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-return;
-
-}
-
-let q=footballQuestions[fq];
-
-show(`
-
-<h2>⚽ FUTBOLCU AVI</h2>
-
-<p>${q.question}</p>
-
-${q.options.map(x=>`<button class="option" onclick="footballAnswer('${x}')">${x}</button>`).join("")}
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-}
-
-function footballAnswer(a){
-
-let correct=footballQuestions[fq].answer;
-
-fq++;
-
-show(`
-
-<h2>${a===correct?"🎉 DOĞRU!":"❌ YANLIŞ!"}</h2>
-
-<p>Doğru cevap: ${correct}</p>
-
-<button onclick="showFootball()">SONRAKİ SORU</button>
-
-`);
-
-}
-
-let questions=[
-
-{
-
-q:"Dünyanın en büyük okyanusu hangisidir?",
-
-a:["Atlas","Hint","Pasifik","Arktik"],
-
-c:"Pasifik"
-
-},
-
-{
-
-q:"Bir futbol maçında normal sürede kaç dakika vardır?",
-
-a:["60","75","90","120"],
-
-c:"90"
-
-},
-
-{
-
-q:"Güneş sisteminin en büyük gezegeni hangisidir?",
-
-a:["Mars","Jüpiter","Venüs","Dünya"],
-
-c:"Jüpiter"
-
-}
-
-];
-
-let qi=0;
-
-function quiz(){
-
-qi=0;
-
-showQuiz();
-
-}
-
-function showQuiz(){
-
-if(qi>=questions.length){
-
-show(`
-
-<h2>🧠 QUIZ TAMAMLANDI!</h2>
-
-<button onclick="quiz()">TEKRAR OYNA</button>
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-return;
-
-}
-
-let q=questions[qi];
-
-show(`
-
-<h2>🧠 QUIZ TARLASI</h2>
-
-<p>${q.q}</p>
-
-${q.a.map(x=>`<button class="option" onclick="quizAnswer('${x}')">${x}</button>`).join("")}
-
-<button onclick="home()">ANA SAYFA</button>
-
-`);
-
-}
-
-function quizAnswer(a){
-
-let correct=questions[qi].c;
-
-qi++;
-
-show(`
-
-<h2>${a===correct?"🎉 DOĞRU CEVAP!":"❌ YANLIŞ CEVAP!"}</h2>
-
-<p>Doğru cevap: ${correct}</p>
-
-<button onclick="showQuiz()">DEVAM ET</button>
-
-`);
-
-}
-
-</script>
-
-</body>
-
-</html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACKOYUN | Özel Oyun Arenası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cherry: #9E1B32;
+      --cherry-deep: #6B0F22;
+      --cherry-bright: #C81D3B;
+      --amber-orange: #F59E0B;
+      --amber-warm: #EA580C;
+      --gold-light: #FDE047;
+      --glass-bg: rgba(24, 6, 12, 0.72);
+      --glass-card: rgba(38, 10, 19, 0.78);
+      --glass-border: rgba(251, 191, 36, 0.28);
+      --text-main: #FFFBEB;
+      --text-muted: #FDE68A;
+      --success: #10B981;
+      --danger: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background-color: var(--cherry-deep);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.85) 0%, rgba(234, 88, 12, 0.45) 28%, transparent 62%),
+        radial-gradient(circle at 88% 82%, rgba(251, 191, 36, 0.75) 0%, rgba(217, 119, 6, 0.4) 30%, transparent 65%),
+        radial-gradient(circle at 50% 50%, rgba(158, 27, 50, 0.92) 0%, rgba(92, 10, 26, 0.98) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Arka Plan Dokusu */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 251, 235, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Kilit Ekranı */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(18px);
+      background: rgba(35, 5, 14, 0.65);
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 30px rgba(245, 158, 11, 0.2);
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(15px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .brand-logo {
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #FFFBEB 10%, #FDE047 50%, #F59E0B 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
+      margin-bottom: 8px;
+    }
+
+    .lock-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      opacity: 0.9;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      background: rgba(15, 3, 7, 0.7);
+      color: #FFFBEB;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    input:focus {
+      border-color: var(--amber-orange);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber-orange), var(--amber-warm));
+      color: #1F050B;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(234, 88, 12, 0.45);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 251, 235, 0.1);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(245, 1
