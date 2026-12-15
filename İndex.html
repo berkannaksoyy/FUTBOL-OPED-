@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Berkan'ın Çiftliği</title>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    margin: 0;
+
+    font-family: Arial, sans-serif;
+
+    background: #260b16;
+
+    color: #fff1cf;
+
+}
+
+header {
+
+    text-align: center;
+
+    padding: 35px 15px;
+
+    background: linear-gradient(135deg, #541329, #a43b20);
+
+    border-bottom: 4px solid #e8a928;
+
+}
+
+header h1 {
+
+    font-size: 32px;
+
+    color: #ffd45c;
+
+    margin: 5px;
+
+}
+
+header p {
+
+    color: #ffcf9b;
+
+}
+
+.container {
+
+    max-width: 850px;
+
+    margin: auto;
+
+    padding: 20px;
+
+}
+
+.card {
+
+    background: #451426;
+
+    border: 1px solid #9c4930;
+
+    border-radius: 16px;
+
+    padding: 22px;
+
+    margin: 16px 0;
+
+    text-align: center;
+
+}
+
+button {
+
+    background: #e6aa32;
+
+    color: #35101a;
+
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 14px 22px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    margin: 7px;
+
+    cursor: pointer;
+
+}
+
+button:hover {
+
+    background: #ffca55;
+
+}
+
+input {
+
+    padding: 14px;
+
+    border-radius: 9px;
+
+    border: none;
+
+    font-size: 17px;
+
+    width: 85%;
+
+    max-width: 300px;
+
+    margin: 12px;
+
+}
+
+.hidden {
+
+    display: none;
+
+}
+
+h2 {
+
+    color: #ffc84e;
+
+}
+
+#message {
+
+    color: #ffb0a0;
+
+}
+
+.game {
+
+    background: #642038;
+
+    padding: 20px;
+
+    border-radius: 14px;
+
+    margin: 12px 0;
+
+}
+
+footer {
+
+    text-align: center;
+
+    padding: 25px;
+
+    color: #c99c80;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🌾 BERKAN'IN ÇİFTLİĞİ</h1>
+
+    <p>Çiftliğe hoş geldin!</p>
+
+</header>
+
+<div class="container">
+
+<div id="login" class="card">
+
+    <h2>🔐 Çiftliğe Giriş</h2>
+
+    <p>Girmek için çiftlik şifresini yaz.</p>
+
+    <input type="password" id="password"
+
+    placeholder="Çiftlik şifresi">
+
+    <br>
+
+    <button onclick="login()">Çiftliğe Gir</button>
+
+    <p id="message"></p>
+
+</div>
+
+<div id="home" class="hidden">
+
+    <div class="card">
+
+        <h2>🐓 Hoş Geldin!</h2>
+
+        <p>Bugün çiftlikte hangi oyunu oynayacağız?</p>
+
+    </div>
+
+    <div class="game">
+
+        <h2>⚽ Futbolcu Avı</h2>
+
+        <p>Kariyerinden futbolcuları tahmin et!</p>
+
+        <button onclick="football()">Oyuna Git</button>
+
+    </div>
+
+    <div class="game">
+
+        <h2>🧠 Quiz Tarlası</h2>
+
+        <p>Bilgini test etmeye hazır mısın?</p>
+
+        <button onclick="quiz()">Oyuna Git</button>
+
+    </div>
+
+    <div class="game">
+
+        <h2>🏆 Eleme Turnuvası</h2>
+
+        <p>İki seçenekten birini seç, şampiyonu bul!</p>
+
+        <button onclick="tournament()">Oyuna Git</button>
+
+    </div>
+
+    <div id="play" class="card hidden"></div>
+
+</div>
+
+</div>
+
+<footer>
+
+    🌾 Berkan'ın Çiftliği © 2026
+
+</footer>
+
+<script>
+
+const FARM_PASSWORD = "BERKAN123";
+
+function login() {
+
+    let pass = document.getElementById("password").value;
+
+    if(pass === FARM_PASSWORD) {
+
+        document.getElementById("login").classList.add("hidden");
+
+        document.getElementById("home").classList.remove("hidden");
+
+    } else {
+
+        document.getElementById("message").innerText =
+
+        "Yanlış şifre! Tekrar dene.";
+
+    }
+
+}
+
+function football() {
+
+    showGame(`
+
+    <h2>⚽ Futbolcu Avı</h2>
+
+    <p>Bu oyun yakında geliştirilecek!</p>
+
+    <button onclick="home()">Ana Sayfa</button>
+
+    `);
+
+}
+
+function quiz() {
+
+    showGame(`
+
+    <h2>🧠 Quiz Tarlası</h2>
+
+    <p>Türkiye'nin en büyük futbol kulübü hangi şehirdedir?</p>
+
+    <button onclick="answer('İstanbul')">İstanbul</button>
+
+    <button onclick="answer('Ankara')">Ankara</button>
+
+    <button onclick="answer('İzmir')">İzmir</button>
+
+    <div id="result"></div>
+
+    <button onclick="home()">Ana Sayfa</button>
+
+    `);
+
+}
+
+function answer(a) {
+
+    document.getElementById("result").innerHTML =
+
+    a === "İstanbul" ? "🎉 Doğru!" : "❌ Tekrar dene!";
+
+}
+
+let choices = [
+
+    ["Messi", "Ronaldo"],
+
+    ["Neymar", "Mbappe"],
+
+    ["Haaland", "Lewandowski"],
+
+    ["Salah", "Vinicius"]
+
+];
+
+let round = 0;
+
+function tournament() {
+
+    round = 0;
+
+    nextRound();
+
+}
+
+function nextRound() {
+
+    if(round >= choices.length) {
+
+        showGame(`
+
+        <h2>🏆 Turnuva Bitti!</h2>
+
+        <p>Seçimlerin tamamlandı!</p>
+
+        <button onclick="home()">Ana Sayfa</button>
+
+        `);
+
+        return;
+
+    }
+
+    let pair = choices[round];
+
+    showGame(`
+
+    <h2>🏆 Hangisini Seçiyorsun?</h2>
+
+    <h3>${pair[0]} mi, ${pair[1]} mi?</h3>
+
+    <button onclick="pick('${pair[0]}')">${pair[0]}</button>
+
+    <button onclick="pick('${pair[1]}')">${pair[1]}</button>
+
+    `);
+
+}
+
+function pick(name) {
+
+    round++;
+
+    nextRound();
+
+}
+
+function showGame(content) {
+
+    let play = document.getElementById("play");
+
+    play.innerHTML = content;
+
+    play.classList.remove("hidden");
+
+    play.scrollIntoView({behavior:"smooth"});
+
+}
+
+function home() {
+
+    document.getElementById("play").classList.add("hidden");
+
+}
+
+</script>
+
+</body>
+
+</html>
