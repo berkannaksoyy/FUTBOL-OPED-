@@ -1,4 +1,4 @@
-// 7. OYUN 5: EKSİKİM ? (GÜNCEL KOORDİNATLAR)
+// 7. OYUN 5: KADROLOJİ (GÜNCEL KOORDİNATLAR)
 
 // ==========================================
 
@@ -800,7 +800,7 @@ document.getElementById("eksikim-finished-box").classList.remove("hidden");
 
 document.getElementById("eksikim-summary").innerHTML =
 
-`<strong>${eksikimActiveUser}</strong> için EKSİKİM ? bitti. Toplam Puan: <strong>${eksikimScore}</strong> (Doğru: <strong>${eksikimCorrectTotal} / ${totalMysteries}</strong>).`;
+`<strong>${eksikimActiveUser}</strong> için KADROLOJİ bitti. Toplam Puan: <strong>${eksikimScore}</strong> (Doğru: <strong>${eksikimCorrectTotal} / ${totalMysteries}</strong>).`;
 
 }
 
