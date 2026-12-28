@@ -4036,3 +4036,9 @@ header{background:#0d1220;border-bottom:1px solid #2d3854}
 .brand-logo{font-size:clamp(1.5rem,7.5vw,2.4rem);letter-spacing:0}
 .hero-banner h1{background:none;color:#fff;-webkit-text-fill-color:currentColor;text-shadow:none}
 .hero-tagline{background:none;color:#b9c0cf;-webkit-text-fill-color:currentColor}
+
+
+/* Oyun kapakları */
+.game-card.has-cover{padding:10px;gap:10px}
+.game-card.has-cover > div > :not(.game-cover){display:none}
+.game-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}
