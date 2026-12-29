@@ -7,18 +7,18 @@ const USERNAME_DOMAIN = "@users.futbolopedi.com";
 
 function showAuthForm(mode) {
   authMode = mode;
-  document.getElementById("auth-actions").classList.add("hidden");
-  const form = document.getElementById("auth-form");
-  form.classList.remove("hidden");
-  document.getElementById("auth-submit").textContent = mode === "register" ? "HESAP OLUŞTUR" : "GİRİŞ YAP";
-  document.getElementById("auth-password").autocomplete = mode === "register" ? "new-password" : "current-password";
+  const register = mode === "register";
+  document.getElementById("auth-submit").textContent = register ? "Hesap oluştur" : "Giriş yap";
+  document.getElementById("auth-password").autocomplete = register ? "new-password" : "current-password";
+  document.getElementById("auth-password").placeholder = register ? "Şifre (en az 8 karakter)" : "Şifreni yaz";
+  document.getElementById("auth-switch-text").textContent = register ? "Zaten hesabın var mı?" : "Hesabın yok mu?";
+  document.getElementById("auth-switch").textContent = register ? "Giriş yap" : "Kayıt ol";
   document.getElementById("login-error").textContent = "";
 }
+function toggleAuthMode() { showAuthForm(authMode === "login" ? "register" : "login"); }
 function hideAuthForm() {
-  document.getElementById("auth-form").classList.add("hidden");
-  document.getElementById("auth-actions").classList.remove("hidden");
   document.getElementById("auth-form").reset();
-  document.getElementById("login-error").textContent = "";
+  showAuthForm("login");
 }
 function normalizeUsername(value) { return value.trim().toLowerCase(); }
 function validUsername(value) { return /^[a-zA-Z0-9_]{3,20}$/.test(value); }
@@ -149,8 +149,12 @@ function updateDailyCountdown() {
   const h = String(Math.floor(seconds / 3600)).padStart(2,"0");
   const m = String(Math.floor((seconds % 3600) / 60)).padStart(2,"0");
   const sec = String(seconds % 60).padStart(2,"0");
-  const el = document.getElementById("daily-countdown");
-  if (el) el.textContent = `${h}:${m}:${sec}`;
+  [["cd-h", h], ["cd-m", m], ["cd-s", sec]].forEach(([id, value]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  });
+  const fill = document.getElementById("cd-fill");
+  if (fill) fill.style.width = (100 - seconds / 864) + "%";
 }
 updateDailyCountdown();
 setInterval(updateDailyCountdown, 1000);
