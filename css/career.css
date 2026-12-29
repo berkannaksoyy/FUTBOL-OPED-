@@ -1,0 +1,40 @@
+/* Sadece KİMİN KARİYERİ oyunu */
+#game-career .panel-header{justify-content:center;text-align:center}
+#game-career .kk-title{display:flex;align-items:center;justify-content:center;gap:10px}
+.kk-info{width:26px;height:26px;border-radius:50%;border:1.5px solid #86efac;background:#1d2e66;color:#86efac;font:italic 800 15px Georgia,serif;cursor:pointer;flex:none}
+.kk-balls{display:flex;justify-content:center;gap:14px;margin:16px 0}
+.kk-ball{width:38px;height:38px}
+.kk-ball circle{fill:#fffbeb;stroke:#65c92a;stroke-width:2.5}
+.kk-ball.empty circle{fill:none;stroke:#4f6fae}
+.kk-stage{position:relative;margin-bottom:18px}
+#game-career .career-timeline{flex-direction:column;flex-wrap:nowrap;gap:8px;margin:0;min-height:260px}
+#game-career .club-step{width:100%;max-width:340px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,#222e63,#16224b);border:1px solid rgba(101,201,42,.4)}
+#game-career .club-years{font-size:.9rem;color:#9ff0b4}
+#game-career .club-name{font-size:1.15rem;color:#fff}
+#game-career .timeline-arrow{color:#86e62c;font-size:1.5rem;line-height:1}
+.kk-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:16px;background:rgba(7,15,38,.82);backdrop-filter:blur(6px);animation:kk-in .25s ease-out}
+.kk-card{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 20px;border-radius:22px;background:linear-gradient(135deg,#0b1c40,#1d2e66);border:2px solid;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.kk-card strong{font-size:1.6rem;font-weight:900;line-height:1.2}
+.kk-card span{font-size:1.05rem;font-weight:700;color:#fffbeb}
+.win .kk-card{border-color:#86e62c}.win strong{color:#86e62c}
+.lose .kk-card{border-color:#ef4444}.lose strong{color:#ff7b7b}
+#game-career .hints-box{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto 12px}
+#game-career .hint-tag{text-align:left}
+#game-career .guess-controls{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto;gap:12px}
+#game-career .guess-controls>*{width:100%;flex:none;min-height:52px;border-radius:18px}
+.kk-board{max-width:420px;margin:28px auto 0;text-align:center}
+.kk-board table{width:100%;margin-top:10px;border-collapse:collapse;background:rgba(11,23,54,.55);border-radius:14px;overflow:hidden}
+.kk-board th,.kk-board td{padding:10px 14px;text-align:left;border-bottom:1px solid rgba(79,111,174,.25)}
+.kk-board th{color:#86efac}
+.kk-board th:last-child,.kk-board td:last-child:not([colspan]){text-align:right}
+.kk-help{margin:auto;width:min(92vw,420px);max-height:90vh;overflow:auto;padding:24px 22px;border-radius:20px;border:1px solid #4f6fae;background:linear-gradient(135deg,#0b1c40,#112a5c);color:#fffbeb;line-height:1.5}
+.kk-help::backdrop{background:rgba(3,8,24,.72);backdrop-filter:blur(4px)}
+.kk-help h3{text-align:center;margin:0 30px 14px;font-size:1.4rem}
+.kk-help h4{color:#86efac;margin:18px 0 6px}
+.kk-help p{margin-bottom:12px}
+.kk-help ul{list-style:none}
+.kk-help li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(79,111,174,.3)}
+.kk-help li b{white-space:nowrap}
+.kk-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1.5px solid #fffbeb;background:none;color:#fffbeb;cursor:pointer}
+@keyframes kk-in{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.kk-overlay{animation:none}}
