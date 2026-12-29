@@ -26,601 +26,165 @@ const top10Players = [
 
 ];
 
+const TOP10_SECONDS = 300;
+let top10Owner = null, top10Wrongs, top10Found, top10Score, top10Over, top10Reveal, top10Deadline, top10Tick, top10Flash;
+const t10 = id => document.getElementById(id);
 
+// Sıra puanları toplamını tablo puanına çevirir
+function top10FinalScore(raw) {
+  const table = [[55,100],[50,90],[45,80],[40,70],[30,50],[20,40],[10,30],[5,20],[0,10]];
+  return table.find(([min]) => raw >= min)[1];
+}
 
-const TOP10_STORAGE_KEY = "backoyun_top10_leaderboard_v1";
+function initTop10Game() {
+  const user = currentPlayer ? currentPlayer.username : "";
+  if (top10Owner !== user) resetTop10(user);
+  loadTop10Leaderboard();
+  if (!top10Deadline && !top10Over) openTop10Help();
+}
 
-let top10ActiveUsername = "";
+function resetTop10(user) {
+  clearInterval(top10Tick);
+  top10Owner = user;
+  top10Wrongs = 5;
+  top10Found = new Set();
+  top10Score = 0;
+  top10Over = top10Reveal = false;
+  top10Deadline = 0;
+  t10("top10-over").classList.add("hidden");
+  t10("top10-wrong").classList.add("hidden");
+  t10("top10-feedback").textContent = "";
+  t10("top10-guess-input").value = "";
+  t10("top10-guess-input").disabled = t10("top10-guess-btn").disabled = false;
+  t10("top10-timer").textContent = "05:00";
+  t10("top10-timer").classList.remove("low");
+  renderTop10Board();
+}
 
-let top10WrongsLeft = 5;
+function openTop10Help() {
+  const d = t10("top10-help");
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
 
-let top10FoundRanks = new Set();
-
-let top10RevealedAll = false;
-
-let top10Score = 0;
-
-let top10Submitted = false;
-
-let top10LeaderboardCache = [];
-
-
-
-function sortTop10Entries(list) {
-
-return [...list].sort((a, b) => {
-
-if (b.score !== a.score) return b.score - a.score;
-
-if (b.foundCount !== a.foundCount) return b.foundCount - a.foundCount;
-
-return b.timestamp - a.timestamp;
-
+// Süre, yardım sayfası ilk kez kapatılınca başlar
+t10("top10-help").addEventListener("close", () => {
+  if (top10Deadline || top10Over) return;
+  top10Deadline = Date.now() + TOP10_SECONDS * 1000;
+  top10Tick = setInterval(updateTop10Timer, 250);
 });
 
+function updateTop10Timer() {
+  // Oturum değiştiyse eski oyunun süresi yeni kullanıcıya yazılmaz
+  if (!currentPlayer || currentPlayer.username !== top10Owner) return clearInterval(top10Tick);
+  const left = Math.max(0, Math.ceil((top10Deadline - Date.now()) / 1000));
+  t10("top10-timer").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+  t10("top10-timer").classList.toggle("low", left <= 30);
+  if (!left) finishTop10();
 }
-
-
-
-function readLocalTop10Leaderboard() {
-
-try {
-
-const raw = localStorage.getItem(TOP10_STORAGE_KEY);
-
-const parsed = raw ? JSON.parse(raw) : [];
-
-return Array.isArray(parsed) ? parsed : [];
-
-} catch (e) {
-
-return [];
-
-}
-
-}
-
-
-
-function writeLocalTop10Leaderboard(list) {
-
-localStorage.setItem(TOP10_STORAGE_KEY, JSON.stringify(list));
-
-}
-
-
-
-async function fetchTop10Leaderboard() {
-
-const localList = readLocalTop10Leaderboard();
-
-if (!isCloudEnabled()) {
-
-top10LeaderboardCache = sortTop10Entries(localList);
-
-return top10LeaderboardCache;
-
-}
-
-
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.top10Table}?select=*&order=score.desc,found_count.desc,created_at.desc`;
-
-const res = await fetch(endpoint, {
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
-
-}
-
-});
-
-if (!res.ok) throw new Error("Top10 read failed");
-
-const rows = await res.json();
-
-const normalized = rows.map(r => ({
-
-id: r.id,
-
-username: r.username,
-
-score: Number(r.score),
-
-foundCount: Number(r.found_count),
-
-timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
-
-}));
-
-top10LeaderboardCache = sortTop10Entries(normalized);
-
-writeLocalTop10Leaderboard(top10LeaderboardCache);
-
-return top10LeaderboardCache;
-
-} catch (e) {
-
-top10LeaderboardCache = sortTop10Entries(localList);
-
-return top10LeaderboardCache;
-
-}
-
-}
-
-
-
-async function persistTop10Entry(entry) {
-  if (guestMode) return;
-
-const updatedLocal = sortTop10Entries([...readLocalTop10Leaderboard(), entry]);
-
-writeLocalTop10Leaderboard(updatedLocal);
-
-top10LeaderboardCache = updatedLocal;
-
-
-
-if (!isCloudEnabled()) return;
-
-
-
-const summaryEl = document.getElementById("top10-summary");
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.top10Table}`;
-
-const res = await fetch(endpoint, {
-
-method: "POST",
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-
-"Content-Type": "application/json",
-
-"Prefer": "return=representation"
-
-},
-
-body: JSON.stringify({
-
-username: entry.username,
-
-score: entry.score,
-
-found_count: entry.foundCount
-
-})
-
-});
-
-const responseText = await res.text();
-
-if (!res.ok) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Supabase Kayıt Hatası (${res.status}): ${responseText}</span>`;
-
-}
-
-return;
-
-}
-
-await fetchTop10Leaderboard();
-
-renderTop10Leaderboard();
-
-} catch (e) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Ağ/İstek Hatası: ${e.message}</span>`;
-
-}
-
-}
-
-}
-
-
-
-async function initTop10Game() {
-
-const badge = document.getElementById("top10-storage-badge");
-
-badge.textContent = isCloudEnabled()
-
-? "Ortak Veritabanı Aktif (Herkes Görür)"
-
-: "Yerel Mod (Ortak Liste İçin CLOUD_CONFIG Gir)";
-
-
-
-await fetchTop10Leaderboard();
-
-renderTop10Leaderboard();
-
-
-
-if (!top10ActiveUsername) {
-
-document.getElementById("top10-username-step").classList.remove("hidden");
-
-document.getElementById("top10-play-step").classList.add("hidden");
-
-document.getElementById("top10-score").textContent = "0";
-
-document.getElementById("top10-attempts").textContent = "5";
-
-}
-
-}
-
-
-
-function startTop10Game() {
-
-const input = document.getElementById("top10-username-input");
-
-const errEl = document.getElementById("top10-username-error");
-
-const username = input.value.trim();
-
-
-
-if (!username) {
-
-errEl.textContent = "Lütfen bir kullanıcı adı yaz.";
-
-return;
-
-}
-
-
-
-errEl.textContent = "";
-
-top10ActiveUsername = username;
-
-top10WrongsLeft = 5;
-
-top10FoundRanks = new Set();
-
-top10RevealedAll = false;
-
-top10Score = 0;
-
-top10Submitted = false;
-
-
-
-document.getElementById("top10-username-step").classList.add("hidden");
-
-document.getElementById("top10-play-step").classList.remove("hidden");
-
-document.getElementById("top10-active-user").textContent = top10ActiveUsername;
-
-document.getElementById("top10-feedback").innerHTML = "";
-
-document.getElementById("top10-finished-actions").classList.add("hidden");
-
-document.getElementById("top10-reveal-btn").classList.add("hidden");
-
-document.getElementById("top10-guess-input").disabled = false;
-
-document.getElementById("top10-guess-btn").disabled = false;
-
-document.getElementById("top10-guess-input").value = "";
-
-document.getElementById("top10-guess-input").focus();
-
-
-
-renderTop10Board();
-
-}
-
-
 
 function renderTop10Board() {
-
-document.getElementById("top10-score").textContent = top10Score;
-
-document.getElementById("top10-attempts").textContent = top10WrongsLeft;
-
-document.getElementById("top10-found-count").textContent = top10FoundRanks.size;
-
-
-
-document.getElementById("top10-slots").innerHTML = top10Players.map(p => {
-
-const isFound = top10FoundRanks.has(p.rank);
-
-const slotClass = isFound ? "found" : (top10RevealedAll ? "revealed" : "");
-
-const displayName = (isFound || top10RevealedAll) ? p.name : "???";
-
-return `
-
-<div class="top10-slot ${slotClass}">
-
-<span class="top10-rank">#${p.rank}</span>
-
-<span class="top10-name">${displayName}</span>
-
-<span class="top10-pts">${p.points}P</span>
-
-</div>
-
-`;
-
-}).join("");
-
+  t10("top10-score").textContent = top10Score;
+  t10("top10-found-count").textContent = top10Found.size + "/10";
+  t10("top10-balls").innerHTML = [0,1,2,3,4].map(i => `<span class="${i < top10Wrongs ? "" : "off"}">⚽</span>`).join("");
+  t10("top10-balls").setAttribute("aria-label", top10Wrongs + " hak kaldı");
+  t10("top10-slots").innerHTML = top10Players.map(p => {
+    const found = top10Found.has(p.rank);
+    const name = found || top10Reveal ? `<span class="t10-name">${p.name}</span>` : `<span class="t10-blank"></span>`;
+    return `<div class="t10-row ${found ? "found" : top10Reveal ? "revealed" : ""}" style="--w:${p.rank * 10}%">
+      <b>${p.rank}</b>${name}<em>${p.points} puan</em></div>`;
+  }).join("");
 }
 
-
-
-async function submitTop10Guess() {
-
-if (top10WrongsLeft <= 0 || top10Submitted) return;
-
-
-
-const input = document.getElementById("top10-guess-input");
-
-const feedbackEl = document.getElementById("top10-feedback");
-
-const normGuess = normalizeText(input.value);
-
-
-
-if (!normGuess) {
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">Lütfen bir futbolcu adı yaz.</div>`;
-
-return;
-
+function submitTop10Guess() {
+  if (top10Over) return;
+  const input = t10("top10-guess-input");
+  const clean = s => normalizeText(s.replace(/İ/g, "i")).trim();
+  const guess = clean(input.value);
+  if (!guess) return;
+  const match = top10Players.find(p => [p.name, ...p.aliases].some(a => clean(a) === guess));
+  input.value = "";
+  t10("top10-feedback").textContent = "";
+  if (!match) {
+    top10Wrongs--;
+    t10("top10-wrong").classList.remove("hidden");
+    clearTimeout(top10Flash);
+    top10Flash = setTimeout(() => t10("top10-wrong").classList.add("hidden"), 2000);
+  } else if (top10Found.has(match.rank)) {
+    t10("top10-feedback").textContent = match.name + " zaten listede.";
+  } else {
+    top10Found.add(match.rank);
+    top10Score += match.points;
+  }
+  renderTop10Board();
+  if (!top10Wrongs || top10Found.size === 10) {
+    top10Over = true;
+    // Son yanlışta uyarı görünsün, ardından sonuç ekranı gelsin
+    if (!match) { clearInterval(top10Tick); input.disabled = t10("top10-guess-btn").disabled = true; setTimeout(finishTop10, 2000); }
+    else finishTop10();
+  } else input.focus();
 }
 
-
-
-const matched = top10Players.find(p => {
-
-const valid = [normalizeText(p.name), ...p.aliases.map(normalizeText)];
-
-return valid.includes(normGuess);
-
-});
-
-
-
-input.value = "";
-
-
-
-if (matched && !top10FoundRanks.has(matched.rank)) {
-
-top10FoundRanks.add(matched.rank);
-
-top10Score += matched.points;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-success">✅ Bildin! ${matched.rank}. sıradaki <strong>${matched.name}</strong> (+${matched.points} Puan) — Yanlış hakkın düşmedi!</div>`;
-
-} else if (matched && top10FoundRanks.has(matched.rank)) {
-
-top10WrongsLeft--;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">⚠️ ${matched.name} zaten bulundu! 1 yanlış hakkı gitti.</div>`;
-
-} else {
-
-top10WrongsLeft--;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">❌ Listede yok! 1 yanlış hakkı gitti.</div>`;
-
+async function finishTop10() {
+  clearInterval(top10Tick);
+  if (!currentPlayer || currentPlayer.username !== top10Owner) return;
+  top10Over = true;
+  const final = top10FinalScore(top10Score);
+  t10("top10-guess-input").disabled = t10("top10-guess-btn").disabled = true;
+  t10("top10-wrong").classList.add("hidden");
+  t10("top10-over-found").textContent = top10Found.size + "/10";
+  t10("top10-over-score").textContent = final;
+  const note = t10("top10-summary");
+  note.textContent = guestMode ? "Misafir puanları tabloya kaydedilmez." : "Puanın kaydediliyor…";
+  t10("top10-over").classList.remove("hidden");
+  if (guestMode) return;
+  try {
+    const res = await fetch(top10Url(), {
+      method: "POST",
+      headers: { apikey: CLOUD_CONFIG.anonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ username: top10Owner, score: final, raw_score: top10Score, found_count: top10Found.size })
+    });
+    if (res.status === 409) note.textContent = "Tabloda ilk oyununun puanı geçerlidir.";
+    else if (!res.ok) throw new Error(res.status);
+    else note.textContent = "Puanın tabloya kaydedildi.";
+    loadTop10Leaderboard();
+  } catch (e) {
+    note.textContent = "Puan kaydedilemedi (" + e.message + ").";
+  }
 }
-
-
-
-renderTop10Board();
-
-
-
-if (top10WrongsLeft <= 0 || top10FoundRanks.size === top10Players.length) {
-
-input.disabled = true;
-
-document.getElementById("top10-guess-btn").disabled = true;
-
-document.getElementById("top10-reveal-btn").classList.remove("hidden");
-
-await finalizeTop10Player();
-
-} else {
-
-input.focus();
-
-}
-
-}
-
-
-
-async function finalizeTop10Player() {
-
-if (top10Submitted) return;
-
-top10Submitted = true;
-
-
-
-const entry = {
-
-id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-
-username: top10ActiveUsername,
-
-score: top10Score,
-
-foundCount: top10FoundRanks.size,
-
-timestamp: Date.now()
-
-};
-
-
-
-await persistTop10Entry(entry);
-
-renderTop10Leaderboard();
-
-
-
-document.getElementById("top10-finished-actions").classList.remove("hidden");
-
-document.getElementById("top10-summary").innerHTML =
-
-`<strong>${top10ActiveUsername}</strong> için oyun bitti. Toplam Puanın: <strong>${top10Score}</strong> (Bulunan: <strong>${top10FoundRanks.size} / 10</strong>).`;
-
-}
-
-
 
 function revealAllTop10Answers() {
-
-top10RevealedAll = true;
-
-renderTop10Board();
-
-document.getElementById("top10-reveal-btn").disabled = true;
-
+  top10Reveal = true;
+  t10("top10-over").classList.add("hidden");
+  renderTop10Board();
 }
 
-
-
-function resetTop10ForNewPlayer() {
-
-top10ActiveUsername = "";
-
-top10WrongsLeft = 5;
-
-top10FoundRanks = new Set();
-
-top10RevealedAll = false;
-
-top10Score = 0;
-
-top10Submitted = false;
-
-document.getElementById("top10-username-input").value = "";
-
-document.getElementById("top10-reveal-btn").disabled = false;
-
-document.getElementById("top10-play-step").classList.add("hidden");
-
-document.getElementById("top10-username-step").classList.remove("hidden");
-
-document.getElementById("top10-username-input").focus();
-
+function top10Url() {
+  return CLOUD_CONFIG.url.replace(/\/+$/, "") + "/rest/v1/" + CLOUD_CONFIG.top10Table;
 }
 
-
-
-function renderTop10Leaderboard() {
-
-const tbody = document.getElementById("top10-leaderboard-body");
-
-const board = top10LeaderboardCache.length > 0 ? top10LeaderboardCache : sortTop10Entries(readLocalTop10Leaderboard());
-
-
-
-if (board.length === 0) {
-
-tbody.innerHTML = `
-
-<tr>
-
-<td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">
-
-Henüz hiçbir kullanıcı giriş yapmadı. İlk kullanıcı adını yazıp zirveye yerleş!
-
-</td>
-
-</tr>
-
-`;
-
-return;
-
+async function loadTop10Leaderboard() {
+  const short = t10("top10-leaderboard-body"), long = t10("top10-detail-body");
+  const message = (text) => {
+    short.innerHTML = `<tr><td colspan="2">${text}</td></tr>`;
+    long.innerHTML = `<tr><td colspan="4">${text}</td></tr>`;
+  };
+  try {
+    const res = await fetch(top10Url() + "?select=username,score,raw_score,found_count&order=score.desc,raw_score.desc,created_at.asc", {
+      headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: "Bearer " + CLOUD_CONFIG.anonKey }
+    });
+    if (!res.ok) throw new Error();
+    const rows = await res.json();
+    if (!rows.length) return message("Henüz puan yok. İlk sırayı sen al.");
+    short.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("");
+    long.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.found_count)}/10</td><td>${Number(r.raw_score)}</td><td>${Number(r.score)}</td></tr>`).join("");
+  } catch (e) {
+    message("Puan tablosu yüklenemedi.");
+  }
 }
 
-
-
-tbody.innerHTML = board.map((entry, idx) => {
-
-const medal = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-
-return `
-
-<tr class="${idx === 0 ? 'rank-1' : ''}">
-
-<td>${medal}</td>
-
-<td>${entry.username}</td>
-
-<td>${entry.score}</td>
-
-<td>${entry.foundCount} / ${top10Players.length}</td>
-
-</tr>
-
-`;
-
-}).join("");
-
-}
-
-
-
-document.getElementById("top10-username-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-startTop10Game();
-
-}
-
+t10("top10-guess-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submitTop10Guess(); }
 });
-
-
-
-document.getElementById("top10-guess-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-submitTop10Guess();
-
-}
-
-});
-
-
 
 // ==========================================
