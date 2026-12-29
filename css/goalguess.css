@@ -1,0 +1,31 @@
+/* Sadece KİM ATTI ? oyunu (ortak pencere/tablo stilleri career.css'ten gelir) */
+#game-goalguess .panel-header{justify-content:center;text-align:center}
+#game-goalguess .gg-title{display:flex;align-items:center;justify-content:center;gap:10px}
+.gg-ball{width:40px;height:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.gg-card{max-width:420px;margin:0 auto;border:1px solid #2f4a86;border-radius:22px;background:linear-gradient(135deg,#0b1c40,#112556);overflow:hidden}
+.gg-head{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border-bottom:1px solid #2f4a86}
+.gg-head b{color:#86efac;font-size:.95rem}.gg-head span{color:var(--text-muted);font-size:.85rem}
+.gg-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:20px 10px;border-bottom:1px solid #2f4a86}
+.gg-team{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:.95rem;color:#fff;text-align:center}
+.gg-badge{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;color:#fff;text-shadow:0 1px 4px #000;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);border:2px solid rgba(255,255,255,.2)}
+.gg-digits{display:flex;align-items:center;gap:8px}
+.gg-digits i{width:50px;height:60px;display:flex;align-items:center;justify-content:center;border:1px solid #3b5998;border-radius:12px;background:linear-gradient(#0a1636 50%,#132351 50%);color:#86e62c;font:normal 900 2.3rem 'Outfit',sans-serif}
+.gg-digits u{text-decoration:none;color:#86e62c;font-weight:900;font-size:1.6rem}
+.gg-goals{display:flex;flex-direction:column;gap:8px;padding:14px 10px}
+.gg-row{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center;gap:8px}
+.gg-icon{grid-column:2;grid-row:1;text-align:center}
+.gg-goal{grid-row:1;grid-column:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px;padding:6px 12px;border:1px solid transparent;border-radius:12px;background:#1b2a55;color:#fff;font:700 .9rem 'Outfit',sans-serif}
+.gg-row.away .gg-goal{grid-column:3;justify-content:flex-start}
+.gg-goal em{font-style:normal;color:#86efac}
+.gg-mystery{border-color:#65c92a;background:linear-gradient(135deg,rgba(101,201,42,.24),rgba(29,56,112,.65));box-shadow:0 0 14px rgba(101,201,42,.35)}
+button.gg-mystery{cursor:pointer;width:100%}
+button.gg-mystery span{color:#86efac;font-size:1.25rem;font-weight:900}
+#game-goalguess .hints-box{display:flex;flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto 12px}
+#game-goalguess .hint-tag{text-align:left}
+#game-goalguess .guess-controls{flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto;gap:12px}
+#game-goalguess .guess-controls>*{width:100%;flex:none;min-height:52px;border-radius:18px}
+.gg-flash strong{animation:gg-blink .5s ease-in-out infinite alternate;text-shadow:0 0 18px rgba(239,68,68,.6)}
+@keyframes gg-blink{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.gg-flash strong{animation:none}}
+.gg-timer{width:max-content;margin:0 auto 14px;padding:6px 18px;border:1px solid #65c92a;border-radius:999px;background:#0b1c40;color:#86efac;font-weight:800;font-variant-numeric:tabular-nums}
+.gg-timer.low{border-color:#ef4444;color:#ff7b7b}
