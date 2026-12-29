@@ -27,23 +27,21 @@
 
 <!-- KARŞILAMA / HESAP EKRANI -->
 <div id="lock-screen">
-  <div class="lock-box auth-box" id="lock-box">
-    <div class="brand-logo">FUTBOLOPEDİ</div>
-    <h1>Futbol Bilgisinin Zirvesi: FUTBOLOPEDİ'ye Hoş Geldin!</h1>
-    <p class="auth-intro">Arkadaşlarına meydan oku, futbol kültürünü test et ve zirveye yerleş.</p>
-    <div class="auth-actions" id="auth-actions">
-      <button class="btn-primary" onclick="showAuthForm('login')">KAYITLI KULLANICI</button>
-      <button class="btn-secondary" onclick="enterAsGuest()">MİSAFİR OLARAK OYNA</button>
-      <button class="btn-secondary" onclick="showAuthForm('register')">KAYIT OL</button>
-    </div>
-    <form id="auth-form" class="input-group hidden">
-      <input type="text" id="auth-username" placeholder="Kullanıcı adı" autocomplete="username" minlength="3" maxlength="20" required />
-      <input type="password" id="auth-password" placeholder="Şifre (en az 8 karakter)" autocomplete="current-password" minlength="8" required />
-      <button type="submit" class="btn-primary" id="auth-submit">GİRİŞ YAP</button>
-      <button type="button" class="btn-secondary" onclick="hideAuthForm()">Geri</button>
+  <div class="login-wrap" id="lock-box">
+    <img class="login-banner" src="assets/login-banner.jpg" alt="Işıklı bir stadyumda iki futbolcu">
+    <h1 class="login-title"><span class="fl-logo"><span class="fl-g">FUTBO</span><span class="fl-split">L</span><span class="fl-w">OPEDİ</span></span></h1>
+    <p class="login-intro">Arkadaşlarına meydan oku ve zirveye yerleş.</p>
+    <form id="auth-form" class="login-card">
+      <label for="auth-username">Kullanıcı adı</label>
+      <input type="text" id="auth-username" placeholder="Kullanıcı adını yaz" autocomplete="username" minlength="3" maxlength="20" required />
+      <label for="auth-password">Şifre</label>
+      <input type="password" id="auth-password" placeholder="Şifreni yaz" autocomplete="current-password" minlength="8" required />
+      <button type="submit" class="login-submit" id="auth-submit">Giriş yap</button>
+      <div class="error-msg" id="login-error" role="alert"></div>
     </form>
-    <div class="error-msg" id="login-error" role="alert"></div>
-    <p class="auth-note">Misafir hesapları oyunları oynayabilir; skorları liderlik tablolarına kaydedilmez.</p>
+    <button type="button" class="login-guest" onclick="enterAsGuest()">Misafir olarak oyna</button>
+    <p class="login-switch"><span id="auth-switch-text">Hesabın yok mu?</span> <button type="button" id="auth-switch" onclick="toggleAuthMode()">Kayıt ol</button></p>
+    <p class="login-note">Misafir hesapları oyunları oynayabilir; skorları liderlik tablolarına kaydedilmez.</p>
   </div>
 </div>
 
@@ -52,7 +50,7 @@
 <div id="app-container" class="hidden">
 
 <header>
-<button class="menu-toggle btn-secondary" id="game-menu-toggle" onclick="toggleGameMenu()" aria-expanded="false">☰ OYUNLAR</button>
+<button class="menu-toggle btn-secondary" id="game-menu-toggle" onclick="toggleGameMenu()" aria-expanded="false" aria-label="Oyun menüsü">☰</button>
 <nav id="game-menu" class="game-menu hidden" aria-label="Oyun menüsü">
   <button onclick="openGame('career')">1. KİMİN KARİYERİ ?</button>
   <button onclick="openGame('goalguess')">2. KİM ATTI ?</button>
@@ -68,7 +66,7 @@
   <button onclick="openGame('ikilem')">12. İKİLEM</button>
 </nav>
 <div class="header-left" onclick="showMenu()">
-<span class="header-logo"><span>FUTBO</span><i>L</i><b>OPEDİ</b></span>
+<span class="header-logo"><span class="fl-logo"><span class="fl-g">FUTBO</span><span class="fl-split">L</span><span class="fl-w">OPEDİ</span></span></span>
 </div>
 <div class="header-actions">
 
@@ -87,10 +85,10 @@
 <div class="hero-banner">
 <img class="hero-img" src="assets/banner.jpg" alt="Işıklı bir stadyumda iki futbolcu">
 
-<h1><span class="brand-green">FUTBO</span><span class="brand-split">L</span><span class="brand-white">OPEDİ</span></h1>
+<h1 class="mode-title">MODUNU SEÇ ⚽️</h1>
 
 <p class="hero-tagline">Kariyer geçmişlerinden eksik kadrolara, nokta atışı gollerden sayısal tahminlere ve quiz masasına kadar hafızanın, sezginin ve şansın çarpıştığı arenaya gir.</p>
-<div class="daily-countdown"><span>YENİ OYUNLARA KALAN SÜRE</span><strong id="daily-countdown">24:00:00</strong></div>
+<div class="daily-countdown"><span class="cd-label">⏱️ YENİ OYUNLARA KALAN SÜRE</span><div class="cd-row" id="daily-countdown" role="timer"><span class="cd-unit"><strong id="cd-h">00</strong><small>saat</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-m">00</strong><small>dakika</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-s">00</strong><small>saniye</small></span></div><div class="cd-track"><div class="cd-fill" id="cd-fill"></div></div></div>
 </div>
 
 <div class="games-grid">
@@ -1683,7 +1681,7 @@ onclick="startIkilemGame()">Başla</button>
 
 <span id="session-label" class="session-label"></span><button class="btn-secondary" onclick="logout()">Çıkış</button>
 
-<span>FUTBOLOPEDİ &copy; 2026</span>
+<span><span class="fl-logo"><span class="fl-g">FUTBO</span><span class="fl-split">L</span><span class="fl-w">OPEDİ</span></span> &copy; 2026</span>
 
 </footer>
 
