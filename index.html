@@ -25,42 +25,51 @@
 
 
 
-<!-- ŞİFRE EKRANI -->
-
+<!-- KARŞILAMA / HESAP EKRANI -->
 <div id="lock-screen">
-
-<div class="lock-box" id="lock-box">
-
-<div class="brand-logo">FUTBOLOPEDİ</div>
-
-<form id="login-form" class="input-group">
-
-<input type="password" id="password-input" placeholder="Giriş şifresi..." autocomplete="off" required />
-
-<button type="submit" class="btn-primary">ARENAYA GİR</button>
-
-</form>
-
-<div class="error-msg" id="login-error"></div>
-
+  <div class="lock-box auth-box" id="lock-box">
+    <div class="brand-logo">FUTBOLOPEDİ</div>
+    <h1>Futbol Bilgisinin Zirvesi: FUTBOLOPEDİ'ye Hoş Geldin!</h1>
+    <p class="auth-intro">Arkadaşlarına meydan oku, futbol kültürünü test et ve zirveye yerleş.</p>
+    <div class="auth-actions" id="auth-actions">
+      <button class="btn-primary" onclick="showAuthForm('login')">KAYITLI KULLANICI</button>
+      <button class="btn-secondary" onclick="enterAsGuest()">MİSAFİR OLARAK OYNA</button>
+      <button class="btn-secondary" onclick="showAuthForm('register')">KAYIT OL</button>
+    </div>
+    <form id="auth-form" class="input-group hidden">
+      <input type="text" id="auth-username" placeholder="Kullanıcı adı" autocomplete="username" minlength="3" maxlength="20" required />
+      <input type="password" id="auth-password" placeholder="Şifre (en az 8 karakter)" autocomplete="current-password" minlength="8" required />
+      <button type="submit" class="btn-primary" id="auth-submit">GİRİŞ YAP</button>
+      <button type="button" class="btn-secondary" onclick="hideAuthForm()">Geri</button>
+    </form>
+    <div class="error-msg" id="login-error" role="alert"></div>
+    <p class="auth-note">Misafir hesapları oyunları oynayabilir; skorları liderlik tablolarına kaydedilmez.</p>
+  </div>
 </div>
-
-</div>
-
-
 
 <!-- ANA UYGULAMA -->
 
 <div id="app-container" class="hidden">
 
 <header>
-
+<button class="menu-toggle btn-secondary" id="game-menu-toggle" onclick="toggleGameMenu()" aria-expanded="false">☰ OYUNLAR</button>
+<nav id="game-menu" class="game-menu hidden" aria-label="Oyun menüsü">
+  <button onclick="openGame('career')">1. KİMİN KARİYERİ ?</button>
+  <button onclick="openGame('goalguess')">2. KİM ATTI ?</button>
+  <button onclick="openGame('closest')">3. YAKLAŞAN KAZANIR</button>
+  <button onclick="openGame('top10')">4. TOP 10</button>
+  <button onclick="openGame('eksikim')">5. KADROLOJİ</button>
+  <button onclick="openGame('fast')">6. HIZLI ATAK</button>
+  <button onclick="openGame('quiz')">7. QUİZBALL</button>
+  <button onclick="openGame('wordle')">8. HARF-SPACE</button>
+  <button onclick="openGame('enler')">9. FUTBOLUN ENLERİ</button>
+  <button onclick="openGame('terskose')">10. TERS KÖŞE</button>
+  <button onclick="openGame('logomotif')">11. LOGOMOTİF</button>
+  <button onclick="openGame('ikilem')">12. İKİLEM</button>
+</nav>
 <div class="header-left" onclick="showMenu()">
-
-<span class="header-logo">FUTBOLOPEDİ</span>
-
+<span class="header-logo"><span>FUTBO</span><i>L</i><b>OPEDİ</b></span>
 </div>
-
 <div class="header-actions">
 
 <button class="btn-secondary hidden" id="back-menu-btn" onclick="showMenu()">← Oyunlara Dön</button>
@@ -78,13 +87,11 @@
 <div class="hero-banner">
 <img class="hero-img" src="assets/banner.jpg" alt="Işıklı bir stadyumda iki futbolcu">
 
-<h1>MODUNU SEÇ ⚽</h1>
+<h1><span class="brand-green">FUTBO</span><span class="brand-split">L</span><span class="brand-white">OPEDİ</span></h1>
 
 <p class="hero-tagline">Kariyer geçmişlerinden eksik kadrolara, nokta atışı gollerden sayısal tahminlere ve quiz masasına kadar hafızanın, sezginin ve şansın çarpıştığı arenaya gir.</p>
-
+<div class="daily-countdown"><span>YENİ OYUNLARA KALAN SÜRE</span><strong id="daily-countdown">24:00:00</strong></div>
 </div>
-
-
 
 <div class="games-grid">
 
@@ -1666,9 +1673,15 @@ onclick="startIkilemGame()">Başla</button>
 
 
 
+<section class="period-leaderboards" aria-label="Dönemsel liderlik tabloları">
+  <article class="period-board"><h2>🏆 HAFTALIK</h2><ol id="weekly-leaders"><li>Henüz skor yok</li></ol></article>
+  <article class="period-board"><h2>🥇 AYLIK</h2><ol id="monthly-leaders"><li>Henüz skor yok</li></ol></article>
+  <article class="period-board"><h2>🌟 YILLIK</h2><ol id="yearly-leaders"><li>Henüz skor yok</li></ol></article>
+</section>
+
 <footer>
 
-<button class="btn-secondary" onclick="logout()">Çıkış</button>
+<span id="session-label" class="session-label"></span><button class="btn-secondary" onclick="logout()">Çıkış</button>
 
 <span>FUTBOLOPEDİ &copy; 2026</span>
 
@@ -1678,7 +1691,7 @@ onclick="startIkilemGame()">Başla</button>
 
 
 
-<script defer src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script defer src="js/config.js"></script>\n<script defer src="js/auth.js"></script>
 <script defer src="js/router.js"></script>
 <script defer src="js/games/career.js"></script>
 <script defer src="js/games/goalguess.js"></script>
