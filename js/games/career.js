@@ -1,511 +1,161 @@
-// 3. OYUN 1: KİMİN KARİYERİ ?
-
 // ==========================================
-
+// OYUN 1: KİMİN KARİYERİ ?
+// ==========================================
 const careerPlayers = [
-
-{
-
-name: "Arda Güler",
-
-aliases: ["arda guler", "arda"],
-
-clubs: [
-
-{ year: "2021-2023", club: "Fenerbahçe" },
-
-{ year: "2023-Günümüz", club: "Real Madrid" }
-
-],
-
-hints: ["Uyruk: Türkiye 🇹🇷", "Mevki: On Numara / Sağ Kanat", "Sol ayaklı genç yıldız"]
-
-},
-
-{
-
-name: "Hakan Çalhanoğlu",
-
-aliases: ["hakan calhanoglu", "calhanoglu"],
-
-clubs: [
-
-{ year: "2011-2013", club: "Karlsruher SC" },
-
-{ year: "2013-2014", club: "Hamburger SV" },
-
-{ year: "2014-2017", club: "Bayer Leverkusen" },
-
-{ year: "2017-2021", club: "AC Milan" },
-
-{ year: "2021-Günümüz", club: "Inter" }
-
-],
-
-hints: ["Uyruk: Türkiye 🇹🇷", "Mevki: Merkez Orta Saha / Regista", "Frikik ve penaltı ustası"]
-
-},
-
-{
-
-name: "Mauro Icardi",
-
-aliases: ["icardi", "mauro icardi"],
-
-clubs: [
-
-{ year: "2011-2013", club: "Sampdoria" },
-
-{ year: "2013-2020", club: "Inter" },
-
-{ year: "2019-2022", club: "Paris Saint-Germain" },
-
-{ year: "2022-Günümüz", club: "Galatasaray" }
-
-],
-
-hints: ["Uyruk: Arjantin 🇦🇷", "Mevki: Santrfor", "Gol sevinciyle özdeşleşen şarkı: Aşkın Olayım"]
-
-},
-
-{
-
-name: "Wesley Sneijder",
-
-aliases: ["sneijder", "wesley sneijder"],
-
-clubs: [
-
-{ year: "2002-2007", club: "Ajax" },
-
-{ year: "2007-2009", club: "Real Madrid" },
-
-{ year: "2009-2013", club: "Inter" },
-
-{ year: "2013-2017", club: "Galatasaray" },
-
-{ year: "2017-2018", club: "Nice" }
-
-],
-
-hints: ["Uyruk: Hollanda 🇳🇱", "Mevki: On Numara", "2010'da Inter ile üçleme yaptı"]
-
-},
-
-{
-
-name: "Alex de Souza",
-
-aliases: ["alex", "alex de souza"],
-
-clubs: [
-
-{ year: "1995-1997", club: "Coritiba" },
-
-{ year: "1997-2000", club: "Palmeiras" },
-
-{ year: "2002-2004", club: "Cruzeiro" },
-
-{ year: "2004-2012", club: "Fenerbahçe" },
-
-{ year: "2013-2014", club: "Coritiba" }
-
-],
-
-hints: ["Uyruk: Brezilya 🇧🇷", "Mevki: On Numara", "Kadıköy Yoğurtçu Parkı'nda heykeli var"]
-
-},
-
-{
-
-name: "Ricardo Quaresma",
-
-aliases: ["quaresma", "ricardo quaresma", "q7"],
-
-clubs: [
-
-{ year: "2001-2003", club: "Sporting CP" },
-
-{ year: "2003-2004", club: "Barcelona" },
-
-{ year: "2004-2008", club: "Porto" },
-
-{ year: "2008-2010", club: "Inter" },
-
-{ year: "2010-2012", club: "Beşiktaş" },
-
-{ year: "2015-2019", club: "Beşiktaş" }
-
-],
-
-hints: ["Uyruk: Portekiz 🇵🇹", "Mevki: Sağ Kanat", "Trivela vuruşlarının mucidi"]
-
-},
-
-{
-
-name: "Edin Dzeko",
-
-aliases: ["dzeko", "edin dzeko"],
-
-clubs: [
-
-{ year: "2007-2011", club: "VfL Wolfsburg" },
-
-{ year: "2011-2016", club: "Manchester City" },
-
-{ year: "2015-2021", club: "AS Roma" },
-
-{ year: "2021-2023", club: "Inter" },
-
-{ year: "2023-2025", club: "Fenerbahçe" }
-
-],
-
-hints: ["Uyruk: Bosna-Hersek 🇧🇦", "Mevki: Santrfor", "Lakabı: Bosnalı Elmas"]
-
-},
-
-{
-
-name: "Neymar Jr",
-
-aliases: ["neymar", "neymar jr"],
-
-clubs: [
-
-{ year: "2009-2013", club: "Santos" },
-
-{ year: "2013-2017", club: "Barcelona" },
-
-{ year: "2017-2023", club: "Paris Saint-Germain" },
-
-{ year: "2023-2025", club: "Al-Hilal" }
-
-],
-
-hints: ["Uyruk: Brezilya 🇧🇷", "Mevki: Sol Kanat / On Numara", "222 milyon Euro ile rekor transfer"]
-
-},
-
-{
-
-name: "Burak Yılmaz",
-
-aliases: ["burak yilmaz", "burak"],
-
-clubs: [
-
-{ year: "2006-2008", club: "Beşiktaş" },
-
-{ year: "2010-2012", club: "Trabzonspor" },
-
-{ year: "2012-2016", club: "Galatasaray" },
-
-{ year: "2019-2020", club: "Beşiktaş" },
-
-{ year: "2020-2022", club: "Lille" }
-
-],
-
-hints: ["Uyruk: Türkiye 🇹🇷", "Mevki: Santrfor", "Dört büyüklerin hepsinde forma giydi"]
-
-},
-
-{
-
-name: "Kevin De Bruyne",
-
-aliases: ["de bruyne", "kevin de bruyne", "kdb"],
-
-clubs: [
-
-{ year: "2008-2012", club: "Genk" },
-
-{ year: "2012-2014", club: "Chelsea" },
-
-{ year: "2014-2015", club: "VfL Wolfsburg" },
-
-{ year: "2015-2025", club: "Manchester City" }
-
-],
-
-hints: ["Uyruk: Belçika 🇧🇪", "Mevki: Ofansif Orta Saha", "Premier League asist kralı"]
-
-},
-
-{
-
-name: "Sinan Gümüş",
-
-aliases: ["sinan gumus", "sinan"],
-
-clubs: [
-
-{ year: "2012-2014", club: "VfB Stuttgart II" },
-
-{ year: "2014-2019", club: "Galatasaray" },
-
-{ year: "2019-2020", club: "Genoa" },
-
-{ year: "2020-2022", club: "Fenerbahçe" },
-
-{ year: "2022-2023", club: "Antalyaspor" }
-
-],
-
-hints: ["Uyruk: Türkiye / Almanya 🇹🇷🇩🇪", "Mevki: Sağ Kanat / Santrfor", "Türkiye Kupası yarı finalindeki iki golüyle akıllarda kaldı"]
-
-},
-
-{
-
-name: "Nazım Sangaré",
-
-aliases: ["nazim sangare", "nazim"],
-
-clubs: [
-
-{ year: "2015-2017", club: "Fortuna Düsseldorf II" },
-
-{ year: "2017-2020", club: "Antalyaspor" },
-
-{ year: "2020-2023", club: "Fenerbahçe" },
-
-{ year: "2023-2024", club: "Fatih Karagümrük" },
-
-{ year: "2024-Günümüz", club: "Göztepe" }
-
-],
-
-hints: ["Uyruk: Türkiye / Almanya 🇹🇷🇩🇪", "Mevki: Sağ Bek", "Antalyaspor'daki çıkışının ardından Fenerbahçe'ye transfer oldu"]
-
-},
-
-{
-
-name: "Yekta Kurtuluş",
-
-aliases: ["yekta kurtulus", "yekta"],
-
-clubs: [
-
-{ year: "2004-2007", club: "İzmirspor" },
-
-{ year: "2007-2011", club: "Kasımpaşa" },
-
-{ year: "2011-2015", club: "Galatasaray" },
-
-{ year: "2015-2016", club: "Sivasspor" },
-
-{ year: "2016-2020", club: "Antalyaspor" }
-
-],
-
-hints: ["Uyruk: Türkiye 🇹🇷", "Mevki: Merkez Orta Saha", "Galatasaray ile üç Süper Lig şampiyonluğu yaşadı"]
-
-}
-
+  {
+    id: "victor-osimhen",
+    name: "Victor Osimhen",
+    aliases: ["Osimhen"],
+    clubs: [
+      { year: "2016-2018", club: "Wolfsburg" },
+      { year: "2018-2019", club: "Charleroi" },
+      { year: "2019-2020", club: "Lille" },
+      { year: "2020-2024", club: "Napoli" },
+      { year: "2024-Günümüz", club: "Galatasaray" }
+    ],
+    hints: [
+      "Oyuncu forvet mevkiinde oynamaktadır.",
+      "Nijerya milli takım formasını giymektedir.",
+      "Türkiye'de bonservisine en çok para ödenen futbolcudur."
+    ]
+  }
 ];
 
+const CAREER_TABLE = "career_leaderboard";
+const CAREER_POINTS = [100, 80, 70]; // 1., 2. ve 3. tahmin
+const CAREER_HINT_COST = 10;
 
-
-let shuffledPlayers = [];
-
-let currentCareerIdx = 0;
-
-let careerScore = 0;
-
+let careerPlayer = careerPlayers[0];
+let careerWrong = 0;
 let revealedHintsCount = 0;
+let careerOver = false;
+let careerFlashTimer = null;
 
+const careerEl = id => document.getElementById(id);
 
+function careerBall(full) {
+  const inside = full
+    ? '<path d="M20 12l7.600 5.500-2.900 9h-9.400l-2.900-9z" fill="#0b1c40"/><path d="M20 12V3M27.600 17.500l8.600-2.800M24.700 26.500l5.300 7.300M15.300 26.500L10 33.800M12.400 17.500l-8.600-2.800" stroke="#0b1c40" stroke-width="2" fill="none"/>'
+    : "";
+  return `<svg class="kk-ball${full ? "" : " empty"}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${inside}</svg>`;
+}
+
+function renderCareerBalls() {
+  const left = CAREER_POINTS.length - careerWrong;
+  const box = careerEl("career-balls");
+  box.innerHTML = CAREER_POINTS.map((_, i) => careerBall(i < left)).join("");
+  box.setAttribute("aria-label", `Kalan tahmin hakkı: ${left}`);
+}
 
 function initCareerGame() {
+  clearTimeout(careerFlashTimer);
+  careerPlayer = careerPlayers[0];
+  careerWrong = 0;
+  revealedHintsCount = 0;
+  careerOver = false;
 
-shuffledPlayers = [...careerPlayers].sort(() => Math.random() - 0.5);
-
-currentCareerIdx = 0;
-
-careerScore = 0;
-
-document.getElementById("career-total").textContent = shuffledPlayers.length;
-
-loadCareerRound();
-
+  careerEl("career-timeline").innerHTML = careerPlayer.clubs
+    .map(c => `<div class="club-step"><span class="club-years">${c.year}</span><span class="club-name">${c.club}</span></div>`)
+    .join('<span class="timeline-arrow">↓</span>');
+  careerEl("career-hints").innerHTML = "";
+  careerEl("career-input").value = "";
+  careerEl("career-overlay").className = "kk-overlay hidden";
+  setCareerLocked(false);
+  renderCareerBalls();
+  loadCareerLeaderboard();
+  openCareerHelp();
 }
 
-
-
-function loadCareerRound() {
-
-if (currentCareerIdx >= shuffledPlayers.length) {
-
-document.getElementById("career-timeline").innerHTML = `
-
-<div style="width:100%; text-align:center; padding: 20px;">
-
-<h3>🎉 Tüm Futbolcular Tamamlandı!</h3>
-
-<p style="margin:10px 0; color:var(--text-muted);">Toplam Skorun: <strong>${careerScore}</strong></p>
-
-<button class="btn-primary" onclick="initCareerGame()">Tekrar Oyna</button>
-
-</div>
-
-`;
-
-document.getElementById("career-hints").innerHTML = "";
-
-document.getElementById("career-feedback").innerHTML = "";
-
-return;
-
+function openCareerHelp() {
+  const dialog = careerEl("career-help");
+  if (!dialog.open) dialog.showModal();
 }
 
-
-
-const player = shuffledPlayers[currentCareerIdx];
-
-revealedHintsCount = 0;
-
-document.getElementById("career-score").textContent = careerScore;
-
-document.getElementById("career-round").textContent = currentCareerIdx + 1;
-
-document.getElementById("career-input").value = "";
-
-document.getElementById("career-feedback").innerHTML = "";
-
-document.getElementById("career-hints").innerHTML = "";
-
-document.getElementById("hint-btn").disabled = false;
-
-
-
-document.getElementById("career-timeline").innerHTML = player.clubs
-
-.map((c, idx) => `
-
-<div class="club-step">
-
-<span class="club-years">${c.year}</span>
-
-<span class="club-name">${c.club}</span>
-
-</div>
-
-${idx < player.clubs.length - 1 ? '<span class="timeline-arrow">→</span>' : ''}
-
-`)
-
-.join("");
-
+function closeCareerHelp() {
+  careerEl("career-help").close();
 }
 
-
+function setCareerLocked(locked) {
+  careerEl("career-input").disabled = locked;
+  careerEl("career-guess-btn").disabled = locked;
+  careerEl("hint-btn").disabled = locked || revealedHintsCount >= careerPlayer.hints.length;
+}
 
 function revealCareerHint() {
-
-const player = shuffledPlayers[currentCareerIdx];
-
-if (!player || revealedHintsCount >= player.hints.length) return;
-
-
-
-const hintText = player.hints[revealedHintsCount];
-
-revealedHintsCount++;
-
-document.getElementById("career-hints").innerHTML += `<span class="hint-tag">💡 ${hintText}</span>`;
-
-
-
-if (revealedHintsCount >= player.hints.length) {
-
-document.getElementById("hint-btn").disabled = true;
-
+  if (careerOver || revealedHintsCount >= careerPlayer.hints.length) return;
+  const text = careerPlayer.hints[revealedHintsCount++];
+  careerEl("career-hints").innerHTML += `<div class="hint-tag"><b>İpucu ${revealedHintsCount}:</b> ${text}</div>`;
+  careerEl("hint-btn").disabled = revealedHintsCount >= careerPlayer.hints.length;
 }
 
+function showCareerOverlay(type, html) {
+  const overlay = careerEl("career-overlay");
+  overlay.className = `kk-overlay ${type}`;
+  overlay.innerHTML = `<div class="kk-card">${html}</div>`;
+  overlay.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
-
-
 
 function checkCareerGuess() {
+  if (careerOver || careerEl("career-input").disabled) return;
+  const guess = normalizeText(careerEl("career-input").value);
+  if (!guess) return;
 
-const player = shuffledPlayers[currentCareerIdx];
+  const answers = [careerPlayer.name, ...careerPlayer.aliases].map(normalizeText);
+  if (answers.includes(guess)) {
+    const score = Math.max(0, CAREER_POINTS[careerWrong] - revealedHintsCount * CAREER_HINT_COST);
+    careerOver = true;
+    setCareerLocked(true);
+    showCareerOverlay("win", `<strong>TEBRİKLER !</strong><span>PUANINIZ : ${score}</span>`);
+    saveCareerScore(score);
+    return;
+  }
 
-if (!player) return;
+  careerWrong++;
+  renderCareerBalls();
+  careerEl("career-input").value = "";
+  setCareerLocked(true);
 
-
-
-const userGuess = normalizeText(document.getElementById("career-input").value);
-
-if (!userGuess) return;
-
-
-
-const validAnswers = [normalizeText(player.name), ...player.aliases.map(normalizeText)];
-
-const isCorrect = validAnswers.some(ans => ans === userGuess);
-
-
-
-const feedbackEl = document.getElementById("career-feedback");
-
-if (isCorrect) {
-
-const earned = Math.max(4, 10 - revealedHintsCount * 2);
-
-careerScore += earned;
-
-document.getElementById("career-score").textContent = careerScore;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-success">✅ Doğru! Cevap: ${player.name} (+${earned} Puan)</div>`;
-
-setTimeout(() => {
-
-currentCareerIdx++;
-
-loadCareerRound();
-
-}, 1400);
-
-} else {
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">❌ Yanlış tahmin, tekrar dene veya ipucu al!</div>`;
-
+  if (careerWrong < CAREER_POINTS.length) {
+    showCareerOverlay("lose", "<strong>YANLIŞ ! TEKRAR DENE.</strong>");
+    careerFlashTimer = setTimeout(() => {
+      careerEl("career-overlay").className = "kk-overlay hidden";
+      setCareerLocked(false);
+    }, 2000);
+  } else {
+    careerOver = true;
+    showCareerOverlay("lose", `<strong>YANLIŞ CEVAP !</strong><span>Tahmin haklarınız bitti.</span>
+      <button type="button" class="btn-primary" onclick="showCareerAnswer()">Cevabı Gör</button>`);
+    saveCareerScore(0);
+  }
 }
 
+function showCareerAnswer() {
+  showCareerOverlay("win", `<span>Doğru cevap</span><strong>${careerPlayer.name}</strong>`);
 }
 
-
-
-function skipCareerPlayer() {
-
-const player = shuffledPlayers[currentCareerIdx];
-
-if (!player) return;
-
-document.getElementById("career-feedback").innerHTML = `<div class="feedback-banner feedback-error">⏭️ Pas geçildi! Doğru cevap: <strong>${player.name}</strong></div>`;
-
-setTimeout(() => {
-
-currentCareerIdx++;
-
-loadCareerRound();
-
-}, 1500);
-
+// Sadece kayıtlı kullanıcılar kaydedilir; her soruda ilk sonuç geçerlidir.
+async function saveCareerScore(score) {
+  if (guestMode || !currentPlayer || !SUPABASE_CLIENT) return;
+  const { error } = await SUPABASE_CLIENT.from(CAREER_TABLE).insert({
+    username: currentPlayer.username, puzzle: careerPlayer.id, score
+  });
+  if (error && error.code !== "23505") console.warn("Skor kaydedilemedi:", error.message);
+  loadCareerLeaderboard();
 }
 
+async function loadCareerLeaderboard() {
+  const body = careerEl("career-leaderboard");
+  const message = text => body.innerHTML = `<tr><td colspan="2">${text}</td></tr>`;
+  if (!SUPABASE_CLIENT) return message("Puan tablosu şu an yüklenemiyor.");
+  const { data, error } = await SUPABASE_CLIENT.from(CAREER_TABLE).select("username,score");
+  if (error) return message("Puan tablosu şu an yüklenemiyor.");
+  const totals = {};
+  (data || []).forEach(r => totals[r.username] = (totals[r.username] || 0) + r.score);
+  const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 20);
+  if (!rows.length) return message("Henüz skor yok");
+  body.innerHTML = rows.map(([name, score]) => `<tr><td>${escapeHtml(name)}</td><td>${score}</td></tr>`).join("");
+}
 
-
-document.getElementById("career-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") checkCareerGuess();
-
+document.getElementById("career-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkCareerGuess();
 });
-
-
-
-// ==========================================
