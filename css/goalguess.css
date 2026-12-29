@@ -29,3 +29,20 @@ button.gg-mystery span{color:#86efac;font-size:1.25rem;font-weight:900}
 @media (prefers-reduced-motion:reduce){.gg-flash strong{animation:none}}
 .gg-timer{width:max-content;margin:0 auto 14px;padding:6px 18px;border:1px solid #65c92a;border-radius:999px;background:#0b1c40;color:#86efac;font-weight:800;font-variant-numeric:tabular-nums}
 .gg-timer.low{border-color:#ef4444;color:#ff7b7b}
+/* Maç kartı simetrisi: iki takım sütunu her ekranda eşit genişlikte */
+.gg-score{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.gg-team{min-width:0}
+.gg-team b{max-width:100%;white-space:nowrap}
+.gg-row{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr)}
+@media (max-width:480px){
+  .gg-score{gap:4px;padding:18px 6px}
+  .gg-team b{font-size:clamp(.68rem,3.4vw,.9rem)}
+  .gg-badge{width:54px;height:54px}
+  .gg-digits{gap:5px}
+  .gg-digits i{width:40px;height:52px;font-size:1.9rem}
+}
+@media (max-width:380px){
+  .gg-badge{width:46px;height:46px;font-size:.95rem}
+  .gg-digits{gap:4px}
+  .gg-digits i{width:32px;height:44px;font-size:1.5rem}
+}
