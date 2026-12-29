@@ -4057,10 +4057,6 @@ header { background:linear-gradient(120deg,#071a3b,#102d60); border-color:rgba(9
 .header-logo b { color:#fff; }
 .header-logo i::after { content:""; position:absolute; left:0; top:0; width:50%; height:100%; background:#22c55e; -webkit-background-clip:text; background-clip:text; color:transparent; }
 .menu-toggle { position:absolute; left:16px; z-index:31; border-color:rgba(147,197,253,.45); color:#fff; }
-.game-menu { position:absolute; z-index:30; top:calc(100% + 8px); left:16px; width:min(280px, calc(100vw - 42px)); max-height:70vh; overflow:auto; padding:9px; border-radius:14px; background:#071a3b; border:1px solid rgba(96,165,250,.5); box-shadow:0 18px 38px #0008; display:flex; flex-direction:column; gap:4px; }
-.game-menu.hidden { display:none; }
-.game-menu button { text-align:left; padding:10px 12px; color:#eaf2ff; background:transparent; border:0; border-radius:8px; font-weight:700; cursor:pointer; }
-.game-menu button:hover { background:#173d75; color:#86efac; }
 .hero-banner h1 { background:none; -webkit-text-fill-color:initial; color:#fff; text-shadow:0 0 18px #2563eb; animation:brandGlow 3s ease-in-out infinite alternate; }
 .hero-banner h1::first-letter { color:#22c55e; }
 @keyframes brandGlow { from { text-shadow:0 0 8px #1d4ed8; } to { text-shadow:0 0 22px #60a5fa,0 0 34px #1d4ed8; } }
@@ -4077,7 +4073,6 @@ body { background-color:#071a3b; background-image:radial-gradient(circle at 12% 
 @media(max-width:700px) {
   .menu-toggle { position:static; align-self:flex-start; }
   header { padding:12px; gap:10px; }
-  .game-menu { left:8px; top:52px; }
   .period-leaderboards { grid-template-columns:1fr; }
   .daily-countdown { flex-wrap:wrap; }
 }
@@ -4093,7 +4088,7 @@ body { background-color:#071a3b; background-image:radial-gradient(circle at 12% 
 :root{--cherry:#1d2e66;--cherry-deep:#0f1f52;--amber-orange:#65c92a;--amber-warm:#3aa828;--gold-light:#86efac;--glass-bg:rgba(13,31,70,.92);--glass-card:#0f2149;--glass-border:#2b4a8a;--text-muted:#b9c6e4}
 body{background:linear-gradient(180deg,#0f1f52,#132a70) fixed #0f1f52}
 header{background:linear-gradient(135deg,#0b1c40,#112a5c);border-color:#2b4a8a}
-.game-card,.game-panel,.period-board,.game-menu{background:linear-gradient(135deg,#0b1c40,#112a5c);border-color:#2b4a8a}
+.game-card,.game-panel,.period-board{background:linear-gradient(135deg,#0b1c40,#112a5c);border-color:#2b4a8a}
 .game-card:hover{border-color:#65c92a}
 input[type="password"],input[type="text"],input[type="number"]{background:#0b1736;border-color:#3b5998;color:#fff}
 input::placeholder{color:#8f9fc9}
@@ -4139,9 +4134,31 @@ footer .fl-logo{font-size:1.05rem}
 .cd-unit{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
 .daily-countdown .cd-unit strong{width:100%;padding:8px 0;border-radius:12px;background:linear-gradient(180deg,#0b1736 50%,#112452 50%);border:1px solid #3b5998;color:#86e62c;font-size:2rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(134,230,44,.55)}
 .cd-unit small{color:#b9c6e4;font-size:.7rem;font-weight:700}
-.cd-sep{font-style:normal;font-size:1.8rem;line-height:2;color:#86e62c;animation:cdBlink 1s steps(2,start) infinite}
+.cd-sep{font-style:normal;font-size:1.8rem;line-height:2;color:#86e62c}
 .cd-track{height:5px;margin-top:12px;border-radius:9px;background:#0b1736;overflow:hidden}
 .cd-fill{height:100%;width:0;background:linear-gradient(90deg,#3aa828,#86e62c)}
 @keyframes cdGlow{from{box-shadow:0 0 10px rgba(101,201,42,.18)}to{box-shadow:0 0 30px rgba(101,201,42,.45)}}
-@keyframes cdBlink{to{visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.daily-countdown,.cd-sep{animation:none}}
+@media (prefers-reduced-motion:reduce){.daily-countdown{animation:none}}
+
+/* Oyun menüsü: soldan açılan tam boy panel */
+.game-menu{position:fixed;inset:0;z-index:9000}
+.game-menu.hidden{display:none}
+.game-menu-backdrop{position:absolute;inset:0;background:rgba(3,8,22,.65)}
+.game-menu-panel{position:absolute;top:0;bottom:0;left:0;width:min(78vw,360px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(135deg,#0b1c40,#112a5c);border-right:1px solid #2b4a8a;box-shadow:12px 0 32px #0008;padding:0 10px calc(20px + env(safe-area-inset-bottom,0px));animation:menuIn .22s ease-out}
+.game-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 6px}
+.game-menu-logo{font-size:1.4rem;font-weight:900;color:#fff;cursor:pointer}
+.game-menu-close{border:0;background:none;color:#fff;font-size:1.5rem;line-height:1;padding:8px 10px;cursor:pointer}
+.game-menu-title{margin:8px 6px 10px;color:#b9c6e4;font-size:.85rem;font-weight:700;letter-spacing:.8px}
+.game-menu-panel button:not(.game-menu-close){display:flex;align-items:center;gap:14px;width:100%;padding:9px 8px;border:0;border-radius:10px;background:transparent;color:#eaf2ff;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.game-menu-panel button:not(.game-menu-close):hover,.game-menu-panel button:not(.game-menu-close):active{background:#173d75;color:#86efac}
+.game-menu-panel img{width:44px;height:44px;flex:none;object-fit:cover;border-radius:8px;border:1px solid #2b4a8a}
+body.menu-open{overflow:hidden}
+@keyframes menuIn{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.game-menu-panel{animation:none}}
+
+/* Yatay mod: giriş ekranı genişler */
+@media (orientation:landscape) and (max-height:600px), (orientation:landscape) and (pointer:coarse){
+  #lock-screen{padding:16px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
+  .login-wrap{max-width:960px}
+  .login-banner{aspect-ratio:auto;height:clamp(140px,48vh,340px)}
+}
