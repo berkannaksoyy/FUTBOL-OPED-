@@ -49,22 +49,31 @@
 
 <div id="app-container" class="hidden">
 
+<div id="game-menu" class="game-menu hidden">
+  <div class="game-menu-backdrop" onclick="closeGameMenu()"></div>
+  <nav class="game-menu-panel" aria-label="Oyun menüsü">
+    <div class="game-menu-head">
+      <span class="game-menu-logo" onclick="closeGameMenu(); showMenu()"><span class="fl-logo"><span class="fl-g">FUTBO</span><span class="fl-split">L</span><span class="fl-w">OPEDİ</span></span></span>
+      <button type="button" class="game-menu-close" onclick="closeGameMenu()" aria-label="Menüyü kapat">✕</button>
+    </div>
+    <p class="game-menu-title">OYUNLAR</p>
+    <button type="button" onclick="openGame('career')"><img src="assets/covers/kimin-kariyeri.jpg" alt=""><span>1. KİMİN KARİYERİ ?</span></button>
+    <button type="button" onclick="openGame('goalguess')"><img src="assets/covers/kim-atti.jpg" alt=""><span>2. KİM ATTI ?</span></button>
+    <button type="button" onclick="openGame('closest')"><img src="assets/covers/yaklasan-kazanir.jpg" alt=""><span>3. YAKLAŞAN KAZANIR</span></button>
+    <button type="button" onclick="openGame('top10')"><img src="assets/covers/top-10.jpg" alt=""><span>4. TOP 10</span></button>
+    <button type="button" onclick="openGame('eksikim')"><img src="assets/covers/kadroloji.jpg" alt=""><span>5. KADROLOJİ</span></button>
+    <button type="button" onclick="openGame('fast')"><img src="assets/covers/hizli-atak.jpg" alt=""><span>6. HIZLI ATAK</span></button>
+    <button type="button" onclick="openGame('quiz')"><img src="assets/covers/quizball.jpg" alt=""><span>7. QUİZBALL</span></button>
+    <button type="button" onclick="openGame('wordle')"><img src="assets/covers/harf-space.jpg" alt=""><span>8. HARF-SPACE</span></button>
+    <button type="button" onclick="openGame('enler')"><img src="assets/covers/futbolun-enleri.jpg" alt=""><span>9. FUTBOLUN ENLERİ</span></button>
+    <button type="button" onclick="openGame('terskose')"><img src="assets/covers/ters-kose.jpg" alt=""><span>10. TERS KÖŞE</span></button>
+    <button type="button" onclick="openGame('logomotif')"><img src="assets/covers/logomotif.jpg" alt=""><span>11. LOGOMOTİF</span></button>
+    <button type="button" onclick="openGame('ikilem')"><img src="assets/covers/ikilem.jpg" alt=""><span>12. İKİLEM</span></button>
+  </nav>
+</div>
+
 <header>
 <button class="menu-toggle btn-secondary" id="game-menu-toggle" onclick="toggleGameMenu()" aria-expanded="false" aria-label="Oyun menüsü">☰</button>
-<nav id="game-menu" class="game-menu hidden" aria-label="Oyun menüsü">
-  <button onclick="openGame('career')">1. KİMİN KARİYERİ ?</button>
-  <button onclick="openGame('goalguess')">2. KİM ATTI ?</button>
-  <button onclick="openGame('closest')">3. YAKLAŞAN KAZANIR</button>
-  <button onclick="openGame('top10')">4. TOP 10</button>
-  <button onclick="openGame('eksikim')">5. KADROLOJİ</button>
-  <button onclick="openGame('fast')">6. HIZLI ATAK</button>
-  <button onclick="openGame('quiz')">7. QUİZBALL</button>
-  <button onclick="openGame('wordle')">8. HARF-SPACE</button>
-  <button onclick="openGame('enler')">9. FUTBOLUN ENLERİ</button>
-  <button onclick="openGame('terskose')">10. TERS KÖŞE</button>
-  <button onclick="openGame('logomotif')">11. LOGOMOTİF</button>
-  <button onclick="openGame('ikilem')">12. İKİLEM</button>
-</nav>
 <div class="header-left" onclick="showMenu()">
 <span class="header-logo"><span class="fl-logo"><span class="fl-g">FUTBO</span><span class="fl-split">L</span><span class="fl-w">OPEDİ</span></span></span>
 </div>
@@ -88,7 +97,7 @@
 <h1 class="mode-title">MODUNU SEÇ ⚽️</h1>
 
 <p class="hero-tagline">Kariyer geçmişlerinden eksik kadrolara, nokta atışı gollerden sayısal tahminlere ve quiz masasına kadar hafızanın, sezginin ve şansın çarpıştığı arenaya gir.</p>
-<div class="daily-countdown"><span class="cd-label">⏱️ YENİ OYUNLARA KALAN SÜRE</span><div class="cd-row" id="daily-countdown" role="timer"><span class="cd-unit"><strong id="cd-h">00</strong><small>saat</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-m">00</strong><small>dakika</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-s">00</strong><small>saniye</small></span></div><div class="cd-track"><div class="cd-fill" id="cd-fill"></div></div></div>
+<div class="daily-countdown"><span class="cd-label">YENİ OYUNLARA KALAN SÜRE</span><div class="cd-row" id="daily-countdown" role="timer"><span class="cd-unit"><strong id="cd-h">00</strong><small>saat</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-m">00</strong><small>dakika</small></span><i class="cd-sep">:</i><span class="cd-unit"><strong id="cd-s">00</strong><small>saniye</small></span></div><div class="cd-track"><div class="cd-fill" id="cd-fill"></div></div></div>
 </div>
 
 <div class="games-grid">
@@ -1689,7 +1698,9 @@ onclick="startIkilemGame()">Başla</button>
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script defer src="js/config.js"></script>\n<script defer src="js/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/auth.js"></script>
 <script defer src="js/router.js"></script>
 <script defer src="js/games/career.js"></script>
 <script defer src="js/games/goalguess.js"></script>
