@@ -18,6 +18,7 @@
 
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/goalguess.css">
 
 
 </head>
@@ -384,47 +385,46 @@
 <!-- OYUN 2: KİM ATTI ? -->
 
 <section id="game-goalguess" class="game-panel hidden">
-
-<div class="panel-header">
-
-<div>
-
-<h2>🥅 KİM ATTI ?</h2>
-
-<p style="color: var(--text-muted); font-size: 0.9rem;">Hafızanı zorla, golü atanı yokla.</p>
-
-</div>
-
-<div class="score-pill">Skor: <span id="goal-score">0</span> | Maç: <span id="goal-round">1</span>/<span id="goal-total">0</span></div>
-
-</div>
-
-
-
-<div class="match-scoreboard" id="goal-scoreboard"></div>
-
-<div class="hints-box" id="goal-hints"></div>
-
-<div class="goal-prompt-title" id="goal-prompt"></div>
-
-
-
-<div class="guess-controls">
-
-<input type="text" id="goal-input" placeholder="Golü atan futbolcunun adını yaz..." autocomplete="off" />
-
-<button class="btn-primary" onclick="checkGoalGuess()">Tahmin Et</button>
-
-<button class="btn-secondary" id="goal-hint-btn" onclick="revealGoalHint()">İpucu Al (-2 Puan)</button>
-
-<button class="btn-secondary" onclick="skipGoalMatch()">Pas Geç</button>
-
-</div>
-
-
-
-<div id="goal-feedback"></div>
-
+  <div class="panel-header">
+    <div>
+      <h2 class="gg-title">KİM ATTI ? <button type="button" class="kk-info" onclick="openGoalHelp()" aria-label="Nasıl oynanır">i</button></h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Hafızanı zorla, golü atanı yokla.</p>
+    </div>
+  </div>
+  <div class="kk-balls" id="goal-balls" role="img"></div>
+  <div class="gg-timer" id="goal-timer" role="timer">Süre: 60 sn</div>
+  <div class="kk-stage">
+    <div class="gg-card" id="goal-scoreboard"></div>
+    <div class="kk-overlay hidden" id="goal-overlay" aria-live="assertive"></div>
+  </div>
+  <div class="hints-box" id="goal-hints"></div>
+  <div class="guess-controls">
+    <input type="text" id="goal-input" placeholder="Buraya yazınız…" autocomplete="off" />
+    <button class="btn-primary" id="goal-guess-btn" onclick="checkGoalGuess()">Tahmin Et</button>
+    <button class="btn-secondary" id="goal-hint-btn" onclick="revealGoalHint()">İpucu Al (-10 Puan)</button>
+  </div>
+  <div class="kk-board">
+    <h3>Puan Tablosu</h3>
+    <table>
+      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+      <tbody id="goal-leaderboard"></tbody>
+    </table>
+  </div>
+  <dialog class="kk-help" id="goal-help">
+    <button type="button" class="kk-close" onclick="closeGoalHelp()" aria-label="Kapat">✕</button>
+    <h3>Nasıl Oynanır?</h3>
+    <p>Futbol hafızana güveniyorsan sahne senin! Amacın verilen tarihte oynanan maç kartındaki eksik golcüyü, tahmin hakların ve süren bitmeden doğru tahmin etmek. Süren 60 saniye.</p>
+    <p>Ekranda oynanan ligi, maç tarihini, takımları, maç sonucunu ve diğer golleri atanları dakikalarıyla beraber göreceksin.</p>
+    <p>Diğer golleri atan oyuncuları ve golün atıldığı dakikayı inceleyerek o maçı hafızanda canlandır. Hâlâ aklına bir şey gelmiyorsa ipucu al.</p>
+    <p>Yeşil çerçeveyle işaretlenen “?” alanına tıkla, cevabını gir ve golü hangi futbolcunun attığını bul.</p>
+    <h4>Puanlama Sistemi</h4>
+    <ul>
+      <li>İlk tahminde doğru cevap <b>100 Puan</b></li>
+      <li>İkinci tahminde doğru cevap <b>80 Puan</b></li>
+      <li>Üçüncü tahminde doğru cevap <b>70 Puan</b></li>
+      <li>Her ipucu kullanımı <b>-10 Puan</b></li>
+    </ul>
+  </dialog>
 </section>
 
 
