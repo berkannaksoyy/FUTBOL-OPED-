@@ -1,0 +1,44 @@
+/* Sadece YAKLAŞAN KAZANIR oyunu (pencere/tablo stilleri career.css'ten gelir) */
+#game-closest .panel-header{justify-content:center;text-align:center}
+#game-closest .yk-title{display:flex;align-items:center;justify-content:center;gap:10px}
+#game-closest .closest-box{background:#0b1736;border:1px solid #2f4a86;border-radius:22px;text-align:center}
+.yk-progress{display:flex;gap:6px}
+.yk-progress i{flex:1;height:6px;border-radius:99px;background:#2b3c6e}
+.yk-progress i.done{background:#86e62c}
+.yk-progress i.now{background:#fff}
+.yk-meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 18px;color:var(--text-muted);font-weight:700}
+.yk-timer{padding:4px 14px;border:1px solid #65c92a;border-radius:999px;color:#86efac;font-weight:800;font-variant-numeric:tabular-nums}
+.yk-timer.low{border-color:#ef4444;color:#ff7b7b}
+.yk-controls{display:flex;gap:12px}
+#game-closest .yk-controls input{flex:1;min-width:0;min-height:60px;padding:0 20px;border:2px solid #65c92a;border-radius:16px;box-shadow:0 0 0 4px rgba(101,201,42,.18);font-size:1.15rem;font-weight:600}
+.yk-controls .btn-primary{min-height:60px;min-width:170px;border-radius:16px;font-size:1.1rem}
+#game-closest .yk-done{font-size:1.7rem;font-weight:900;color:#86e62c;margin-bottom:18px}
+.yk-stats{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto 16px}
+.yk-stats>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border:1px solid #2f4a86;border-radius:16px;background:linear-gradient(135deg,#112556,#16224b)}
+.yk-stats dt{font-weight:700;color:var(--text-muted);text-align:left}
+.yk-stats dd{font-size:1.4rem;font-weight:900;font-variant-numeric:tabular-nums}
+.yk-stats>.yk-score{border-color:#65c92a;box-shadow:0 0 16px rgba(101,201,42,.3)}
+.yk-score dd{color:#86e62c;font-size:2rem}
+.yk-note{color:var(--text-muted);font-size:.9rem;margin-bottom:12px}
+.yk-note:empty{display:none}
+#game-closest .yk-wide{width:100%;max-width:420px;min-height:52px;border-radius:18px}
+.yk-answers{list-style:none;max-width:420px;margin:14px auto 0;text-align:left}
+.yk-answers li{padding:12px 0;border-bottom:1px solid rgba(79,111,174,.3)}
+.yk-answers p{font-weight:700;margin-bottom:6px}
+.yk-answers div{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--text-muted);font-size:.9rem}
+.yk-answers b{color:#fff}
+.yk-answers em{margin-left:auto;font-style:normal;font-weight:800;color:#86efac}
+.yk-scroll{overflow-x:auto}
+.yk-scroll table{width:100%;border-collapse:collapse;font-size:.85rem}
+.yk-scroll th,.yk-scroll td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(79,111,174,.3)}
+.yk-scroll th{color:#86efac}
+.kk-board .yk-title h3{margin:0}
+@media (max-width:600px){
+  #game-closest .closest-box{padding:18px 14px}
+  .yk-progress{gap:4px}
+  .yk-controls{flex-direction:column}
+  #game-closest .yk-controls input{flex:none;width:100%}
+}
+/* sayı kutusundaki ok düğmelerini gizle */
+#closest-answer-input{-moz-appearance:textfield;appearance:textfield}
+#closest-answer-input::-webkit-inner-spin-button,#closest-answer-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
