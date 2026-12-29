@@ -53,8 +53,8 @@ function goalBall(full, i) {
     </defs>
     <circle cx="20" cy="20" r="18" fill="#fff"/>
     <g clip-path="url(#gg-clip${i})">
-      <g fill="#151515"><path d="${patch}"/>${edge}</g>
-      <g fill="none" stroke="#555" stroke-width="1">${seams}</g>
+      <g fill="#65c92a"><path d="${patch}"/>${edge}</g>
+      <g fill="none" stroke="#3f8f1c" stroke-width="1">${seams}</g>
     </g>
     <circle cx="20" cy="20" r="18" fill="url(#gg-light${i})" stroke="#222" stroke-width=".8"/>
   </svg>`;
