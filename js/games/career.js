@@ -116,7 +116,7 @@ function checkCareerGuess() {
   setCareerLocked(true);
 
   if (careerWrong < CAREER_POINTS.length) {
-    showCareerOverlay("lose", "<strong>YANLIŞ ! TEKRAR DENE.</strong>");
+    showCareerOverlay("lose", "<strong>YANLIŞ&nbsp;!<br>TEKRAR&nbsp;DENE.</strong>");
     careerFlashTimer = setTimeout(() => {
       careerEl("career-overlay").className = "kk-overlay hidden";
       setCareerLocked(false);
