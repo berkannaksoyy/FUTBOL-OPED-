@@ -4042,3 +4042,48 @@ header{background:#0d1220;border-bottom:1px solid #2d3854}
 .game-card.has-cover{padding:10px;gap:10px}
 .game-card.has-cover > div > :not(.game-cover){display:none}
 .game-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}
+
+
+/* FUTBOLOPEDİ yeni üst alanı, karşılama ve dönem tabloları */
+.auth-box h1 { color:#fff; font-size:1.35rem; line-height:1.3; margin:8px 0 12px; }
+.auth-intro { color:#dbeafe; line-height:1.55; margin:0 0 22px; }
+.auth-actions { display:flex; flex-direction:column; gap:11px; }
+.auth-actions button { width:100%; }
+.auth-note { color:#cbd5e1; font-size:.78rem; line-height:1.45; margin-top:18px; }
+header { background:linear-gradient(120deg,#071a3b,#102d60); border-color:rgba(96,165,250,.32); }
+.header-logo { background:none; -webkit-text-fill-color:initial; color:white; letter-spacing:1px; }
+.header-logo span { color:#22c55e; }
+.header-logo i { font-style:normal; color:linear-gradient(white,white); color:#fff; position:relative; }
+.header-logo b { color:#fff; }
+.header-logo i::after { content:""; position:absolute; left:0; top:0; width:50%; height:100%; background:#22c55e; -webkit-background-clip:text; background-clip:text; color:transparent; }
+.menu-toggle { position:absolute; left:16px; z-index:31; border-color:rgba(147,197,253,.45); color:#fff; }
+.game-menu { position:absolute; z-index:30; top:calc(100% + 8px); left:16px; width:min(280px, calc(100vw - 42px)); max-height:70vh; overflow:auto; padding:9px; border-radius:14px; background:#071a3b; border:1px solid rgba(96,165,250,.5); box-shadow:0 18px 38px #0008; display:flex; flex-direction:column; gap:4px; }
+.game-menu.hidden { display:none; }
+.game-menu button { text-align:left; padding:10px 12px; color:#eaf2ff; background:transparent; border:0; border-radius:8px; font-weight:700; cursor:pointer; }
+.game-menu button:hover { background:#173d75; color:#86efac; }
+.hero-banner h1 { background:none; -webkit-text-fill-color:initial; color:#fff; text-shadow:0 0 18px #2563eb; animation:brandGlow 3s ease-in-out infinite alternate; }
+.hero-banner h1::first-letter { color:#22c55e; }
+@keyframes brandGlow { from { text-shadow:0 0 8px #1d4ed8; } to { text-shadow:0 0 22px #60a5fa,0 0 34px #1d4ed8; } }
+body { background-color:#071a3b; background-image:radial-gradient(circle at 12% 18%,rgba(30,64,175,.55),transparent 48%),radial-gradient(circle at 88% 82%,rgba(15,118,110,.28),transparent 45%),linear-gradient(135deg,#06132c,#0b2450 55%,#071a3b); }
+.daily-countdown { display:flex; justify-content:center; align-items:center; gap:10px; margin:10px auto 0; color:#dbeafe; font-size:.78rem; font-weight:800; letter-spacing:.6px; }
+.daily-countdown strong { font-size:.95rem; color:#86efac; letter-spacing:1px; }
+.period-leaderboards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:34px 0 12px; }
+.period-board { min-width:0; padding:18px; border-radius:16px; background:rgba(5,19,46,.78); border:1px solid rgba(96,165,250,.32); }
+.period-board h2 { font-size:1rem; color:#86efac; margin-bottom:12px; }
+.period-board ol { padding-left:22px; color:#e5edff; }
+.period-board li { padding:5px 0; display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #ffffff12; font-size:.88rem; }
+.period-board li b { color:#86efac; }
+.session-label { color:#bfdbfe; font-size:.82rem; font-weight:700; }
+@media(max-width:700px) {
+  .menu-toggle { position:static; align-self:flex-start; }
+  header { padding:12px; gap:10px; }
+  .game-menu { left:8px; top:52px; }
+  .period-leaderboards { grid-template-columns:1fr; }
+  .daily-countdown { flex-wrap:wrap; }
+}
+
+.header-logo i { background:linear-gradient(90deg,#22c55e 0 50%,#fff 50% 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.header-logo i::after { content:none; }
+.hero-banner h1 .brand-green { color:#22c55e; }
+.hero-banner h1 .brand-split { background:linear-gradient(90deg,#22c55e 0 50%,#fff 50% 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero-banner h1 .brand-white { color:#fff; }
