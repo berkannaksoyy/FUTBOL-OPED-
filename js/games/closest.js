@@ -127,7 +127,7 @@ function recordClosestGuess(guess) {
   if (closestCurrentQIdx >= closestQuestions.length) return;
   stopClosestTimer();
   const diff = Math.abs(guess - closestQuestions[closestCurrentQIdx].answer);
-  closestUserGuesses.push({ guess, diff, points: closestPoints(diff) });
+  closestUserGuesses.push({ guess, diff });
   closestCurrentQIdx++;
   if (closestCurrentQIdx < closestQuestions.length) renderClosestQuestion();
   else finishClosestGame();
@@ -135,9 +135,10 @@ function recordClosestGuess(guess) {
 
 function finishClosestGame() {
   const total = key => closestUserGuesses.reduce((sum, item) => sum + item[key], 0);
+  const avgDiff = Number((total("diff") / closestQuestions.length).toFixed(2));
   const result = {
-    score: total("points"),
-    avg_diff: Number((total("diff") / closestQuestions.length).toFixed(2)),
+    score: closestPoints(avgDiff), // puan, 11 sorunun ortalama sapmasına göre verilir
+    avg_diff: avgDiff,
     exact_hits: closestUserGuesses.filter(item => item.diff === 0).length
   };
 
@@ -151,7 +152,7 @@ function finishClosestGame() {
   closestEl("closest-answers").innerHTML = closestQuestions.map((item, i) => {
     const mine = closestUserGuesses[i];
     return `<li><p>${i + 1}. ${item.q}</p>
-      <div><span>Doğru cevap: <b>${item.answer}</b></span><span>Tahminin: <b>${closestNumber(mine.guess)}</b></span><em>+${mine.points} puan</em></div></li>`;
+      <div><span>Doğru cevap: <b>${item.answer}</b></span><span>Tahminin: <b>${closestNumber(mine.guess)}</b></span></div></li>`;
   }).join("");
 
   saveClosestScore(result);
