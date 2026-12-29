@@ -257,6 +257,7 @@ return wordleLeaderboardCache;
 
 
 async function persistWordleEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortWordleEntries([...readLocalWordleLeaderboard(), entry]);
 

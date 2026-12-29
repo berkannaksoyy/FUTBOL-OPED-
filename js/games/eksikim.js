@@ -223,6 +223,7 @@ return eksikimLeaderboardCache;
 
 
 async function persistEksikimEntry(entry) {
+if (guestMode) return;
 
 const updatedLocal = sortEksikimEntries([...readLocalEksikimLeaderboard(), entry]);
 

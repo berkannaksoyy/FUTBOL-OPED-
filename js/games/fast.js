@@ -375,6 +375,7 @@ return fastLeaderboardCache;
 
 
 async function persistFastEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortFastEntries([...readLocalFastLeaderboard(), entry]);
 

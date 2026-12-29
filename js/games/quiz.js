@@ -233,6 +233,7 @@ return quizLeaderboardCache;
 
 
 async function persistQuizEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortQuizEntries([...readLocalQuizLeaderboard(), entry]);
 

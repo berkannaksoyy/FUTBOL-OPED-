@@ -959,6 +959,7 @@ return enlerLeaderboardCache;
 
 
 async function persistEnlerEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortEnlerEntries([...readLocalEnlerLeaderboard(), entry]);
 

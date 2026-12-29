@@ -129,6 +129,7 @@ async function fetchLogomotifLeaderboard() {
 }
 
 async function persistLogomotifEntry(entry) {
+  if (guestMode) return;
   const updatedLocal = lmSortEntries([...lmReadLocalLeaderboard(), entry]);
   lmWriteLocalLeaderboard(updatedLocal);
   lmLeaderboardCache = updatedLocal;

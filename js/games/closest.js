@@ -153,6 +153,7 @@ return closestLeaderboardCache;
 
 
 async function persistClosestEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortClosestEntries([...readLocalClosestLeaderboard(), entry]);
 

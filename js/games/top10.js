@@ -157,6 +157,7 @@ return top10LeaderboardCache;
 
 
 async function persistTop10Entry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortTop10Entries([...readLocalTop10Leaderboard(), entry]);
 

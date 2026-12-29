@@ -159,6 +159,7 @@ return tkLeaderboardCache;
 
 
 async function persistTersKoseEntry(entry) {
+  if (guestMode) return;
 
 const updatedLocal = sortTersKoseEntries([...readLocalTersKoseLeaderboard(), entry]);
 

@@ -167,6 +167,7 @@ async function fetchIkilemLeaderboard() {
 }
 
 async function persistIkilemEntry(entry) {
+  if (guestMode) return;
   const updatedLocal = sortIkilemEntries([...readLocalIkilemLeaderboard(), entry]);
   writeLocalIkilemLeaderboard(updatedLocal);
   ikilemLeaderboardCache = updatedLocal;
