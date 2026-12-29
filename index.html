@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/career.css">
 
 
 </head>
@@ -329,45 +330,53 @@
 <!-- OYUN 1: KİMİN KARİYERİ ? -->
 
 <section id="game-career" class="game-panel hidden">
-
 <div class="panel-header">
-
 <div>
-
-<h2>🧐 KİMİN KARİYERİ ?</h2>
-
+<div class="kk-title">
+<h2>KİMİN KARİYERİ ?</h2>
+<button type="button" class="kk-info" aria-label="Nasıl oynanır?" onclick="openCareerHelp()">i</button>
+</div>
 <p style="color: var(--text-muted); font-size: 0.9rem;">Kronolojik kulüp geçmişine bakarak oyuncuyu tahmin et.</p>
-
+</div>
 </div>
 
-<div class="score-pill">Skor: <span id="career-score">0</span> | Tur: <span id="career-round">1</span>/<span id="career-total">0</span></div>
+<div class="kk-balls" id="career-balls" role="img"></div>
 
-</div>
-
-
-
+<div class="kk-stage">
 <div class="career-timeline" id="career-timeline"></div>
+<div class="kk-overlay hidden" id="career-overlay" aria-live="assertive"></div>
+</div>
 
 <div class="hints-box" id="career-hints"></div>
 
-
-
 <div class="guess-controls">
-
-<input type="text" id="career-input" placeholder="Futbolcunun adını yaz..." autocomplete="off" />
-
-<button class="btn-primary" onclick="checkCareerGuess()">Tahmin Et</button>
-
-<button class="btn-secondary" id="hint-btn" onclick="revealCareerHint()">İpucu Al (-2 Puan)</button>
-
-<button class="btn-secondary" onclick="skipCareerPlayer()">Pas Geç</button>
-
+<input type="text" id="career-input" placeholder="Buraya yazınız…" autocomplete="off" />
+<button class="btn-primary" id="career-guess-btn" onclick="checkCareerGuess()">Tahmin Et</button>
+<button class="btn-secondary" id="hint-btn" onclick="revealCareerHint()">İpucu Al (-10 Puan)</button>
 </div>
 
+<div class="kk-board">
+<h3>Puan Tablosu</h3>
+<table>
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="career-leaderboard"></tbody>
+</table>
+</div>
 
-
-<div id="career-feedback"></div>
-
+<dialog class="kk-help" id="career-help" aria-labelledby="career-help-title">
+<button type="button" class="kk-close" aria-label="Kapat" onclick="closeCareerHelp()">✕</button>
+<h3 id="career-help-title">Nasıl Oynanır?</h3>
+<p>Ekranda verilen kronolojik kulüp geçmişine ve yıllara bakarak hangi futbolcunun kariyeri olduğunu bulmaya çalış!</p>
+<p>Kulüp duraklarını incele, futbolcunun adını kutucuğa yaz ve <b>Tahmin Et</b> butonuna bas.</p>
+<p>Takıldığın sorularda ipucu kullanabilirsin. Alınan her ipucu mevcut puanından <b>-10 puan</b> düşürür.</p>
+<h4>Puanlama Sistemi</h4>
+<ul>
+<li><span>İlk tahminde doğru cevap</span><b>100 Puan</b></li>
+<li><span>İkinci tahminde doğru cevap</span><b>80 Puan</b></li>
+<li><span>Üçüncü tahminde doğru cevap</span><b>70 Puan</b></li>
+<li><span>Her ipucu kullanımı</span><b>-10 Puan</b></li>
+</ul>
+</dialog>
 </section>
 
 
