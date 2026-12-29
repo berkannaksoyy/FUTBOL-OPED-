@@ -1,9 +1,19 @@
-function toggleGameMenu() {
+function setGameMenu(open) {
   const menu = document.getElementById("game-menu");
   const button = document.getElementById("game-menu-toggle");
-  const expanded = menu.classList.toggle("hidden") === false;
-  button.setAttribute("aria-expanded", String(expanded));
+  if (menu) menu.classList.toggle("hidden", !open);
+  if (button) button.setAttribute("aria-expanded", String(open));
+  document.body.classList.toggle("menu-open", open);
 }
+function toggleGameMenu() {
+  setGameMenu(document.getElementById("game-menu").classList.contains("hidden"));
+}
+function closeGameMenu() {
+  setGameMenu(false);
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeGameMenu();
+});
 // 2. SAYFA GEÇİŞLERİ
 
 // ==========================================
@@ -51,10 +61,8 @@ ALL_GAME_PANELS.forEach(id => document.getElementById(id).classList.add("hidden"
 
 
 function openGame(gameName) {
-const gameMenu = document.getElementById("game-menu");
-if (gameMenu) gameMenu.classList.add("hidden");
-const menuButton = document.getElementById("game-menu-toggle");
-if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+closeGameMenu();
+window.scrollTo(0, 0);
 
 document.getElementById("menu-view").classList.add("hidden");
 
