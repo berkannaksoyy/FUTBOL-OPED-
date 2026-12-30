@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/top10.css">
 <link rel="stylesheet" href="css/kadroloji.css">
 <link rel="stylesheet" href="css/fast.css?v=2">
+<link rel="stylesheet" href="css/quiz.css">
 
 
 </head>
@@ -705,105 +706,50 @@
 <!-- OYUN 7: QUİZBALL -->
 
 <section id="game-quiz" class="game-panel hidden">
-
-<div class="panel-header">
-
-<div>
-
-<h2>🧠 QUİZBALL</h2>
-
-<p style="color: var(--text-muted); font-size: 0.9rem;">İyi bilen mi, iyi sallayan mı?</p>
-
-</div>
-
-<div class="score-pill">Soru: <span id="quiz-progress">0/10</span> | Puan: <span id="quiz-score">0</span></div>
-
-</div>
-
-
-
-<div id="quiz-username-step" class="closest-box">
-
-<div class="match-meta">
-
-<span>KULLANICI GİRİŞİ</span>
-
-<span>10 SORU • 100 PUAN</span>
-
-</div>
-
-<div class="closest-question-title">Başlamadan önce sıralamada görünecek kullanıcı adını yaz:</div>
-
-<div class="guess-controls">
-
-<input type="text" id="quiz-username-input" placeholder="Kullanıcı adın..." autocomplete="off" />
-
-<button class="btn-primary" onclick="startQuizGame()">Quize Başla</button>
-
-</div>
-
-<div id="quiz-username-error" class="error-msg"></div>
-
-</div>
-
-
-
-<div id="quiz-body" class="hidden"></div>
-
-
-
-<div id="quiz-finished-step" class="closest-box hidden" style="text-align:center;">
-
-<div style="font-size:3.5rem; margin-bottom:10px;">🎯</div>
-
-<h3 style="font-size:1.8rem; color:var(--gold-light); margin-bottom:8px;">Quiz Tamamlandı!</h3>
-
-<p style="color:var(--text-muted); font-size:1.05rem; margin-bottom:18px;" id="quiz-user-summary"></p>
-
-<button class="btn-primary" onclick="resetQuizForNewPlayer()">Başka Oyuncu Gir</button>
-
-</div>
-
-
-
-<div class="leaderboard-card">
-
-<div class="leaderboard-title">
-
-<span>🏆 QUİZBALL Liderlik Sıralaması</span>
-
-<span style="font-size:0.82rem; color:var(--text-muted);" id="quiz-storage-badge">Yüksek Puan Zirvede</span>
-
-</div>
-
-<div style="overflow-x:auto;">
-
-<table class="leaderboard-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-
-<th>Kullanıcı Adı</th>
-
-<th>Puan</th>
-
-<th>Doğru Sayısı</th>
-
-</tr>
-
-</thead>
-
-<tbody id="quiz-leaderboard-body"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+  <div class="qb-head">
+    <div class="qb-title">
+      <h2>QUİZBALL</h2>
+      <button type="button" class="qb-info" aria-label="Nasıl oynanır?" onclick="openQuizHelp()">i</button>
+    </div>
+    <p>İyi bilen mi, iyi sallayan mı?</p>
+  </div>
+  <dialog class="kk-help" id="quiz-help" aria-labelledby="quiz-help-title">
+    <button type="button" class="kk-close" aria-label="Kapat" onclick="closeQuizHelp()">✕</button>
+    <h3 id="quiz-help-title">Nasıl Oynanır?</h3>
+    <p>Futbol bilgine ve şansına güveniyorsan sahaya çıkma vakti! QUİZBALL, futbol tarihine ve istatistiklerine dair bilgini test edebileceğin eğlenceli bir bilgi yarışmasıdır.</p>
+    <p>Her oyun toplam 10 sorudan oluşur. Karşına çıkan dört şıktan (A, B, C, D) doğru olduğunu düşündüğün cevabı seçerek ilerlersin.</p>
+    <h4>Puanlama Sistemi</h4>
+    <p>Her doğru cevap sana 10 puan kazandırır.</p>
+    <p>Tüm soruları doğru bilirsen maksimum 100 puana ulaşırsın.</p>
+  </dialog>
+  <div id="quiz-body" class="qb-stage">
+    <div class="qb-status">
+      <div><span>SORU</span><b id="quiz-progress">1/10</b></div>
+      <div><span>SÜRE</span><b id="quiz-time">30</b></div>
+      <div><span>PUAN</span><b id="quiz-score">0</b></div>
+    </div>
+    <div class="qb-bar"><div id="quiz-bar-fill"></div></div>
+    <div class="qb-number" id="quiz-number"></div>
+    <h3 class="qb-question" id="quiz-question"></h3>
+    <div class="qb-options" id="quiz-options"></div>
+  </div>
+  <div id="quiz-finished-step" class="qb-finish hidden">
+    <div class="qb-finish-title" id="quiz-finish-title"></div>
+    <div class="qb-finish-score" id="quiz-finish-score"></div>
+    <p class="qb-note" id="quiz-save-note"></p>
+    <div class="qb-actions">
+      <button type="button" class="btn-primary" id="quiz-reveal-btn" onclick="toggleQuizAnswers()">Cevapları Gör</button>
+      <button type="button" class="btn-secondary" onclick="replayQuiz()">Tekrar Oyna</button>
+    </div>
+    <ol id="quiz-answers" class="qb-answers hidden"></ol>
+  </div>
+  <div class="qb-board">
+    <h3>Puan Tablosu</h3>
+    <table>
+      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+      <tbody id="quiz-leaderboard-body"></tbody>
+    </table>
+  </div>
 </section>
 
 
@@ -1398,7 +1344,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/top10.js"></script>
 <script defer src="js/games/eksikim.js?v=2"></script>
 <script defer src="js/games/fast.js?v=4"></script>
-<script defer src="js/games/quiz.js"></script>
+<script defer src="js/games/quiz.js?v=2"></script>
 <script defer src="js/games/wordle.js"></script>
 <script defer src="js/games/enler.js"></script>
 <script defer src="js/games/terskose.js"></script>
