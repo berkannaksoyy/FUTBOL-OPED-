@@ -1,7 +1,7 @@
 /* HARF-SPACE: yalnızca #game-wordle içini etkiler */
 #game-wordle { padding: 28px 16px; }
 #game-wordle .hs-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
-.hs-head { display: flex; justify-content: center; align-items: center; gap: 10px; padding-left: 37px; }
+.hs-head { display: flex; justify-content: center; align-items: center; gap: 10px; padding-left: 40px; }
 .hs-head h2 { margin: 0; color: #fffbeb; font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 900; }
 .hs-info { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
 .hs-info:hover { background: rgba(134,239,172,.14); }
@@ -14,7 +14,6 @@
 .hs-stat small { color: #b9c6e4; font-size: .7rem; font-weight: 700; letter-spacing: 3px; }
 .hs-stat strong { color: #a7f3b4; font-size: clamp(1.45rem, 7vw, 2rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hs-balls { display: flex; gap: clamp(2px, 1vw, 6px); min-height: 34px; align-items: center; }
-transform: translateX(-2px);
 .hs-ball { width: clamp(18px, 5.4vw, 26px); height: auto; transition: opacity .4s, filter .4s; }
 .hs-ball.spent { opacity: .2; filter: grayscale(.6); }
 .hs-timebar { height: 8px; margin: 14px 0 16px; background: #334a85; border-radius: 4px; overflow: hidden; }
@@ -79,17 +78,4 @@ transform: translateX(-2px);
 @media (prefers-reduced-motion: reduce) {
   .hs-warning { animation: none; }
   .hs-ball, .hs-timebar i { transition: none; }
-
-.hs-key.del {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
 }
-.hs-del-icon {
-  font-size: 1.4em;
-  line-height: 1;
-  display: inline-block;
-
-}
-
