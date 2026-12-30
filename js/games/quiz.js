@@ -1,7 +1,4 @@
-// 9. OYUN 7: QUİZBALL (LİDERLİKLİ)
-
-// ==========================================
-
+// OYUN 7: QUİZBALL
 const quizQuestions = [
 
 {
@@ -95,534 +92,164 @@ answer: 3
 },
 
 {
-
-q: "Gaziosmanpaşa temsilcilerinden Albayrakspor mücadelesine hangi ligde devam etmektedir?",
-
-options: ["Süper Amatör Lig", "Bölgesel Amatör Lig", "1. Amatör Lig", "2. Amatör Lig"],
-
+q: "Fenerbahçenin son şampiyon olduğu 2013-2014 senesinde ligde en fazla gol atan oyuncusu kimdir ?",
+options: ["Emmanuel Emenike", "Dirk Kuyt", "Moussa Sow", "Pierre Webo"],
 answer: 2
-
 }
-
 ];
 
-
-
-const QUIZ_STORAGE_KEY = "backoyun_quiz_leaderboard_v1";
-
-let quizActiveUsername = "";
-
+const QUIZ_SECONDS = 30;
+let quizState = "idle"; // idle | running | finished
+let quizOwner = "";
 let quizIdx = 0;
-
 let quizScore = 0;
+let quizResults = [];
+let quizDeadline = 0;
+let quizTicker = null;
+let quizNextTimeout = null;
+let quizLocked = false;
+const quizEl = id => document.getElementById(id);
 
-let quizCorrectCount = 0;
-
-let quizLeaderboardCache = [];
-
-
-
-function sortQuizEntries(list) {
-
-return [...list].sort((a, b) => {
-
-if (b.score !== a.score) return b.score - a.score;
-
-if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
-
-return b.timestamp - a.timestamp;
-
-});
-
+function resetQuizState() {
+  clearInterval(quizTicker);
+  clearTimeout(quizNextTimeout);
+  quizState = "idle";
+  quizIdx = 0;
+  quizScore = 0;
+  quizResults = [];
+  quizLocked = false;
+  quizEl("quiz-save-note").textContent = "";
+  quizEl("quiz-answers").classList.add("hidden");
+  quizEl("quiz-reveal-btn").textContent = "Cevapları Gör";
+  quizEl("quiz-finished-step").classList.add("hidden");
+  quizEl("quiz-body").classList.remove("hidden");
+  renderQuizQuestion();
 }
-
-
-
-function readLocalQuizLeaderboard() {
-
-try {
-
-const raw = localStorage.getItem(QUIZ_STORAGE_KEY);
-
-const parsed = raw ? JSON.parse(raw) : [];
-
-return Array.isArray(parsed) ? parsed : [];
-
-} catch (e) {
-
-return [];
-
+function initQuizGame() {
+  const player = currentPlayer ? currentPlayer.username : "";
+  if (player !== quizOwner) { quizOwner = player; resetQuizState(); }
+  else if (quizState === "idle") resetQuizState();
+  refreshQuizLeaderboard();
+  if (quizState === "idle") openQuizHelp();
 }
-
+function openQuizHelp() {
+  if (!quizEl("quiz-help").open) quizEl("quiz-help").showModal();
 }
-
-
-
-function writeLocalQuizLeaderboard(list) {
-
-localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(list));
-
+function closeQuizHelp() {
+  quizEl("quiz-help").close();
 }
-
-
-
-async function fetchQuizLeaderboard() {
-
-const localList = readLocalQuizLeaderboard();
-
-if (!isCloudEnabled()) {
-
-quizLeaderboardCache = sortQuizEntries(localList);
-
-return quizLeaderboardCache;
-
+function startQuiz() {
+  if (quizState !== "idle") return;
+  quizState = "running";
+  startQuizTimer();
 }
-
-
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.quizTable}?select=*&order=score.desc,correct_count.desc,created_at.desc`;
-
-const res = await fetch(endpoint, {
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
-
+function startQuizTimer() {
+  clearInterval(quizTicker);
+  quizDeadline = Date.now() + QUIZ_SECONDS * 1000;
+  updateQuizTimer();
+  quizTicker = setInterval(() => {
+    // Oyun ekranı kapalıyken sorular kendiliğinden ilerlemez
+    if (quizEl("game-quiz").classList.contains("hidden")) return;
+    updateQuizTimer();
+    if (Date.now() >= quizDeadline) answerQuiz(-1);
+  }, 200);
 }
-
-});
-
-if (!res.ok) throw new Error("Quiz read failed");
-
-const rows = await res.json();
-
-const normalized = rows.map(r => ({
-
-id: r.id,
-
-username: r.username,
-
-score: Number(r.score),
-
-correctCount: Number(r.correct_count),
-
-timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
-
-}));
-
-quizLeaderboardCache = sortQuizEntries(normalized);
-
-writeLocalQuizLeaderboard(quizLeaderboardCache);
-
-return quizLeaderboardCache;
-
-} catch (e) {
-
-quizLeaderboardCache = sortQuizEntries(localList);
-
-return quizLeaderboardCache;
-
+function updateQuizTimer() {
+  const left = quizState === "running" ? Math.max(0, (quizDeadline - Date.now()) / 1000) : QUIZ_SECONDS;
+  quizEl("quiz-time").textContent = Math.ceil(left);
+  quizEl("quiz-time").classList.toggle("low", left <= 10);
 }
-
-}
-
-
-
-async function persistQuizEntry(entry) {
-  if (guestMode) return;
-
-const updatedLocal = sortQuizEntries([...readLocalQuizLeaderboard(), entry]);
-
-writeLocalQuizLeaderboard(updatedLocal);
-
-quizLeaderboardCache = updatedLocal;
-
-
-
-if (!isCloudEnabled()) return;
-
-
-
-const summaryEl = document.getElementById("quiz-user-summary");
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.quizTable}`;
-
-const res = await fetch(endpoint, {
-
-method: "POST",
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-
-"Content-Type": "application/json",
-
-"Prefer": "return=representation"
-
-},
-
-body: JSON.stringify({
-
-username: entry.username,
-
-score: entry.score,
-
-correct_count: entry.correctCount
-
-})
-
-});
-
-const responseText = await res.text();
-
-if (!res.ok) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Supabase Kayıt Hatası (${res.status}): ${responseText}</span>`;
-
-}
-
-return;
-
-}
-
-await fetchQuizLeaderboard();
-
-renderQuizLeaderboard();
-
-} catch (e) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Ağ/İstek Hatası: ${e.message}</span>`;
-
-}
-
-}
-
-}
-
-
-
-async function initQuizGame() {
-
-const badge = document.getElementById("quiz-storage-badge");
-
-badge.textContent = isCloudEnabled()
-
-? "Ortak Veritabanı Aktif (Herkes Görür)"
-
-: "Yerel Mod (Ortak Liste İçin CLOUD_CONFIG Gir)";
-
-
-
-await fetchQuizLeaderboard();
-
-renderQuizLeaderboard();
-
-
-
-if (!quizActiveUsername && quizIdx === 0) {
-
-document.getElementById("quiz-username-step").classList.remove("hidden");
-
-document.getElementById("quiz-body").classList.add("hidden");
-
-document.getElementById("quiz-finished-step").classList.add("hidden");
-
-document.getElementById("quiz-progress").textContent = `0/${quizQuestions.length}`;
-
-document.getElementById("quiz-score").textContent = "0";
-
-}
-
-}
-
-
-
-function startQuizGame() {
-
-const input = document.getElementById("quiz-username-input");
-
-const errEl = document.getElementById("quiz-username-error");
-
-const username = input.value.trim();
-
-
-
-if (!username) {
-
-errEl.textContent = "Lütfen bir kullanıcı adı yaz.";
-
-return;
-
-}
-
-
-
-errEl.textContent = "";
-
-quizActiveUsername = username;
-
-quizIdx = 0;
-
-quizScore = 0;
-
-quizCorrectCount = 0;
-
-
-
-document.getElementById("quiz-username-step").classList.add("hidden");
-
-document.getElementById("quiz-finished-step").classList.add("hidden");
-
-document.getElementById("quiz-body").classList.remove("hidden");
-
-
-
-renderQuizQuestion();
-
-}
-
-
-
 function renderQuizQuestion() {
-
-const body = document.getElementById("quiz-body");
-
-document.getElementById("quiz-score").textContent = quizScore;
-
-
-
-if (quizIdx >= quizQuestions.length) {
-
-finalizeQuizPlayer();
-
-return;
-
+  const item = quizQuestions[quizIdx];
+  quizLocked = false;
+  quizEl("quiz-progress").textContent = `${quizIdx + 1}/${quizQuestions.length}`;
+  quizEl("quiz-score").textContent = quizScore;
+  quizEl("quiz-bar-fill").style.width = ((quizIdx + 1) / quizQuestions.length * 100) + "%";
+  quizEl("quiz-number").textContent = `SORU ${quizIdx + 1}`;
+  quizEl("quiz-question").textContent = item.q;
+  // Şıklar her soruda yeniden oluşturulur, önceki dokunuş takılı kalmaz
+  quizEl("quiz-options").innerHTML = item.options.map((opt, i) =>
+    `<button type="button" class="qb-opt" onclick="answerQuiz(${i}, this)"><b>${"ABCD"[i]}</b><span>${escapeHtml(opt)}</span></button>`).join("");
+  updateQuizTimer();
 }
-
-
-
-const item = quizQuestions[quizIdx];
-
-document.getElementById("quiz-progress").textContent = `${quizIdx + 1}/${quizQuestions.length}`;
-
-
-
-body.innerHTML = `
-
-<div class="match-meta" style="margin-bottom:10px;">
-
-<span>OYUNCU: <strong>${quizActiveUsername}</strong></span>
-
-<span>10 PUANLIK SORU</span>
-
-</div>
-
-<div class="quiz-question">${quizIdx + 1}. ${item.q}</div>
-
-<div class="quiz-options">
-
-${item.options.map((opt, idx) => `
-
-<button class="quiz-opt-btn" onclick="answerQuiz(${idx}, this)">${String.fromCharCode(65 + idx)}) ${opt}</button>
-
-`).join("")}
-
-</div>
-
-`;
-
+function answerQuiz(selected, button) {
+  if (quizState !== "running" || quizLocked) return;
+  quizLocked = true;
+  clearInterval(quizTicker);
+  const correct = selected === quizQuestions[quizIdx].answer && Date.now() < quizDeadline;
+  quizResults[quizIdx] = correct;
+  if (correct) quizScore += 10;
+  if (button) { button.classList.add(correct ? "correct" : "wrong"); button.blur(); }
+  quizEl("quiz-score").textContent = quizScore;
+  quizNextTimeout = setTimeout(() => {
+    quizIdx++;
+    if (quizIdx >= quizQuestions.length) { finishQuiz(); return; }
+    renderQuizQuestion();
+    startQuizTimer();
+  }, 800);
 }
-
-
-
-function answerQuiz(selectedIdx, btnEl) {
-
-const item = quizQuestions[quizIdx];
-
-const allBtns = document.querySelectorAll(".quiz-opt-btn");
-
-allBtns.forEach(b => b.disabled = true);
-
-
-
-if (selectedIdx === item.answer) {
-
-btnEl.classList.add("correct");
-
-quizScore += 10;
-
-quizCorrectCount++;
-
-document.getElementById("quiz-score").textContent = quizScore;
-
-} else {
-
-btnEl.classList.add("wrong");
-
-allBtns[item.answer].classList.add("correct");
-
+async function finishQuiz() {
+  quizState = "finished";
+  const perfect = quizScore === quizQuestions.length * 10;
+  quizEl("quiz-finish-title").textContent = perfect ? "TEBRİKLER !" : "QUİZ TAMAMLANDI !";
+  quizEl("quiz-finish-score").textContent = perfect ? `TAM PUAN : ${quizScore}` : `TOPLAM PUAN : ${quizScore}`;
+  quizEl("quiz-finished-step").classList.toggle("perfect", perfect);
+  quizEl("quiz-body").classList.add("hidden");
+  quizEl("quiz-finished-step").classList.remove("hidden");
+  await saveQuizScore(quizScore);
 }
-
-
-
-setTimeout(() => {
-
-quizIdx++;
-
-renderQuizQuestion();
-
-}, 1150);
-
+function toggleQuizAnswers() {
+  const list = quizEl("quiz-answers");
+  const show = list.classList.contains("hidden");
+  if (show) list.innerHTML = quizQuestions.map((item, i) =>
+    `<li class="${quizResults[i] ? "hit" : ""}"><p>${i + 1}. ${escapeHtml(item.q)}</p><b>${"ABCD"[item.answer]}) ${escapeHtml(item.options[item.answer])}</b></li>`).join("");
+  list.classList.toggle("hidden", !show);
+  quizEl("quiz-reveal-btn").textContent = show ? "Cevapları Gizle" : "Cevapları Gör";
 }
-
-
-
-async function finalizeQuizPlayer() {
-
-const entry = {
-
-id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-
-username: quizActiveUsername,
-
-score: quizScore,
-
-correctCount: quizCorrectCount,
-
-timestamp: Date.now()
-
-};
-
-
-
-await persistQuizEntry(entry);
-
-renderQuizLeaderboard();
-
-
-
-document.getElementById("quiz-body").classList.add("hidden");
-
-document.getElementById("quiz-finished-step").classList.remove("hidden");
-
-document.getElementById("quiz-progress").textContent = "Bitti";
-
-document.getElementById("quiz-user-summary").innerHTML =
-
-`<strong>${quizActiveUsername}</strong> için 10 soru tamamlandı. Puanın: <strong>${quizScore}</strong> (Doğru: <strong>${quizCorrectCount} / ${quizQuestions.length}</strong>).`;
-
+function replayQuiz() {
+  resetQuizState();
+  startQuiz();
 }
-
-
-
-function resetQuizForNewPlayer() {
-
-quizActiveUsername = "";
-
-quizIdx = 0;
-
-quizScore = 0;
-
-quizCorrectCount = 0;
-
-document.getElementById("quiz-username-input").value = "";
-
-document.getElementById("quiz-finished-step").classList.add("hidden");
-
-document.getElementById("quiz-body").classList.add("hidden");
-
-document.getElementById("quiz-username-step").classList.remove("hidden");
-
-document.getElementById("quiz-progress").textContent = `0/${quizQuestions.length}`;
-
-document.getElementById("quiz-score").textContent = "0";
-
-document.getElementById("quiz-username-input").focus();
-
+function quizRestUrl(path) {
+  return `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${path}`;
 }
-
-
-
-function renderQuizLeaderboard() {
-
-const tbody = document.getElementById("quiz-leaderboard-body");
-
-const board = quizLeaderboardCache.length > 0 ? quizLeaderboardCache : sortQuizEntries(readLocalQuizLeaderboard());
-
-
-
-if (board.length === 0) {
-
-tbody.innerHTML = `
-
-<tr>
-
-<td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">
-
-Henüz hiçbir kullanıcı giriş yapmadı. İlk kullanıcı adını yazıp zirveye yerleş!
-
-</td>
-
-</tr>
-
-`;
-
-return;
-
+async function saveQuizScore(score) {
+  const note = quizEl("quiz-save-note");
+  if (guestMode) { note.textContent = "Misafir puanları tabloya kaydedilmez."; return; }
+  if (!currentPlayer || currentPlayer.username !== quizOwner) return;
+  note.textContent = "Puanın kaydediliyor...";
+  try {
+    // Oturum bilgisi auth.js tarafından isteğe eklenir
+    const res = await fetch(quizRestUrl(CLOUD_CONFIG.quizTable), {
+      method: "POST",
+      headers: { apikey: CLOUD_CONFIG.anonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ username: currentPlayer.username, score })
+    });
+    if (res.status === 409) { note.textContent = "İlk puanın geçerli. Bu puan tabloya eklenmedi."; return; }
+    if (!res.ok) throw new Error("save");
+    note.textContent = "Puanın tabloya kaydedildi.";
+    await refreshQuizLeaderboard();
+  } catch (_) {
+    note.textContent = "Puan kaydedilemedi. Bağlantını kontrol et.";
+  }
 }
-
-
-
-tbody.innerHTML = board.map((entry, idx) => {
-
-const medal = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-
-return `
-
-<tr class="${idx === 0 ? 'rank-1' : ''}">
-
-<td>${medal}</td>
-
-<td>${entry.username}</td>
-
-<td>${entry.score}</td>
-
-<td>${entry.correctCount} / ${quizQuestions.length}</td>
-
-</tr>
-
-`;
-
-}).join("");
-
+async function refreshQuizLeaderboard() {
+  const body = quizEl("quiz-leaderboard-body");
+  const message = text => `<tr><td colspan="2" class="ha-empty">${text}</td></tr>`;
+  try {
+    const res = await fetch(quizRestUrl(`${CLOUD_CONFIG.quizTable}?select=username,score&order=score.desc,created_at.asc&limit=100`), {
+      headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
+    });
+    if (!res.ok) throw new Error("read");
+    const rows = await res.json();
+    body.innerHTML = rows.length
+      ? rows.map((r, i) => `<tr class="${currentPlayer && r.username === currentPlayer.username ? "me" : ""}"><td><span class="ha-rank">${i + 1}</span>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
+      : message("Henüz puan yok. İlk sırayı sen al!");
+  } catch (_) {
+    body.innerHTML = message("Puan tablosu şu an yüklenemedi.");
+  }
 }
-
-
-
-document.getElementById("quiz-username-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-startQuizGame();
-
-}
-
+// Nasıl Oynanır kapanınca (çarpı veya Esc) süre başlar
+quizEl("quiz-help").addEventListener("close", () => {
+  if (!quizEl("game-quiz").classList.contains("hidden")) startQuiz();
 });
-
-
-
-// ==========================================
