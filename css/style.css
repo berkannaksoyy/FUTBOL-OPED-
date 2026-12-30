@@ -4162,3 +4162,4 @@ body.menu-open{overflow:hidden}
   .login-wrap{max-width:960px}
   .login-banner{aspect-ratio:auto;height:clamp(140px,48vh,340px)}
 }
+dialog:focus,dialog:focus-visible{outline:none}
