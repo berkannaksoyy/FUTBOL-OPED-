@@ -16,10 +16,20 @@ const KD_PLAYERS = [
 const KD_SECONDS = 120;
 let kd = null;
 
+// Lacivert-beyaz top (gönderilen görseldeki gibi).
+const KD_BALL = `<svg class="kd-ball" viewBox="0 0 40 40" aria-hidden="true">
+  <circle cx="20" cy="20" r="19.3" fill="#f0f1f4"/>
+  <path fill="#335a9e" d="M17 11L25.5 8 31.3 15 27.3 20.7 17.3 19.3zM3.5 21.5L11.7 24 12.3 30 7.5 34.3Q2 29 .8 22zM11.5 2.3V7.7L2.6 12.3Q4.8 5.5 11.5 2.3zM23 .9L27.8 2.2 25.5 8zM27.5 29L34 30.3Q30 37.5 22.5 39.2L20.8 34.4zM34.8 7.5Q39.6 14 39.2 22.5L36.8 15.8z"/>
+  <path fill="#bfe6f5" d="M7.5 34.3L12.3 30 20.8 34.4 22.5 39.2Q14 40.3 7.5 34.3z"/>
+  <path fill="none" stroke="#0f2149" stroke-width="1.1" stroke-linecap="round" d="M11.5 7.7L17 11M25.5 8L27.2 3.3M31.3 15L37 16M27.3 20.7L28.6 29M17.3 19.3L11.7 24M12.3 30L20.8 34.4M3.3 13.5V21.5"/>
+</svg>`;
+
 // Süre halkasının rengi: yeşil, 20 sn kala turuncu, 10 sn kala kırmızı.
-function paintKdTimer(left) {
+// ratio: kalan sürenin oranı (1 = dolu halka, 0 = boş).
+function paintKdTimer(left, ratio = left / KD_SECONDS) {
   const el = kdEl("kd-timer");
   el.textContent = left;
+  el.style.setProperty("--p", ratio);
   el.classList.toggle("warn", left <= 20 && left > 10);
   el.classList.toggle("low", left <= 10);
 }
@@ -60,9 +70,9 @@ function startKdTimer() {
   kd.tick = setInterval(() => {
     if (kd.pausedAt) return; // yanlış uyarısı sırasında süre durur
     const left = Math.max(0, Math.ceil((kd.deadline - Date.now()) / 1000));
-    paintKdTimer(left);
+    paintKdTimer(left, Math.max(0, kd.deadline - Date.now()) / (KD_SECONDS * 1000));
     if (!left) finishKd();
-  }, 250);
+  }, 100);
   renderKd();
 }
 
@@ -81,10 +91,8 @@ function renderKd() {
       <svg viewBox="0 0 140 125"><path d="M45 3Q70 25 95 3L132 24L138 62L108 68V122H32V68L2 62L8 24Z"/><text x="70" y="78">${mark}</text></svg>
       <em>${hidden ? p.role : p.name}</em></${tag}>`;
   }).join("");
-  kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => `<span class="${i < kd.lives ? "" : "off"}">⚽</span>`).join("");
+  kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => `<span class="${i < kd.lives ? "" : "off"}">${KD_BALL}</span>`).join("");
   kdEl("kd-balls").setAttribute("aria-label", `Kalan tahmin hakkı: ${kd.lives}`);
-  // Halka yalnızca süre akarken döner.
-  kdEl("kd-timer").classList.toggle("run", kd.phase === "playing" && !kd.pausedAt && kd.selected !== null);
   const locked = kd.phase !== "playing" || kd.pausedAt > 0 || kd.lives <= 0 || kd.selected === null;
   kdEl("kd-input").disabled = locked;
   kdEl("kd-guess").disabled = locked;
