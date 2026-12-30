@@ -270,7 +270,7 @@ function renderWordleResult() {
   if (!over) return;
 
   box.classList.toggle("lost", !won);
-  hsEl("hs-result-title").textContent = won ? "TEBRİKLER!" : "MAALESEF !";
+  hsEl("hs-result-title").textContent = won ? "TEBRİKLER!" : "MALESEF !";
   if (won) hsEl("hs-result-text").innerHTML = `TOPLAM PUAN : <strong>${wordleScoreNow()}</strong>`;
   else hsEl("hs-result-text").textContent = timedOut ? "SÜRE DOLDU." : "TAHMİNLER BİTTİ.";
   hsEl("hs-result-note").textContent = guestMode
