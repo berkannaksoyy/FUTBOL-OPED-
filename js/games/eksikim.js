@@ -1,914 +1,205 @@
-// 7. OYUN 5: KADROLOJİ (GÜNCEL KOORDİNATLAR)
-
-// ==========================================
-
-const eksikimMatches = [
-
-{
-
-id: "gs_bjk",
-
-title: "Galatasaray 0 - 1 Beşiktaş",
-
-subtitle: "MS (İY 0-0) • Beşiktaş Kadrosu",
-
-image: "assets/gs-bjk.jpg",
-
-slots: [
-
-{ id: "bjk_cb", role: "Stoper", top: 49.6, left: 65.5, answer: "Atınç Nukan", aliases: ["atinc", "atinc nukan", "atınç", "atınç nukan"] },
-
-{ id: "bjk_lb", role: "Sol Bek", top: 59.0, left: 89.0, answer: "Adriano", aliases: ["adriano", "adriano correia"] },
-
-{ id: "bjk_st", role: "Forvet", top: 98.1, left: 51.4, answer: "Cenk Tosun", aliases: ["cenk tosun", "cenk"] }
-
-]
-
-},
-
-{
-
-id: "karabuk_gs",
-
-title: "Karabükspor 0 - 7 Galatasaray",
-
-subtitle: "MS (İY 0-6) • Galatasaray Kadrosu",
-
-image: "assets/karabuk-gs.jpg",
-
-slots: [
-
-{ id: "gs_rcb", role: "Sağ Stoper", top: 50.0, left: 36.0, answer: "Maicon", aliases: ["maicon", "maicon pereira"] },
-
-{ id: "gs_lcb", role: "Sol Stoper", top: 50.0, left: 61.0, answer: "Serdar Aziz", aliases: ["serdar aziz", "serdar"] },
-
-{ id: "gs_lb", role: "Sol Bek", top: 52.0, left: 83.3, answer: "Nagatomo", aliases: ["nagatomo", "yuto nagatomo"] },
-
-{ id: "gs_cm", role: "Orta Saha", top: 72.0, left: 50.0, answer: "Donk", aliases: ["donk", "ryan donk"] }
-
-]
-
-},
-
-{
-
-id: "bjk_fb",
-
-title: "Beşiktaş 3 - 2 Fenerbahçe",
-
-subtitle: "MS (İY 2-1) • Fenerbahçe Kadrosu",
-
-image: "assets/bjk-fb.jpg",
-
-slots: [
-
-{ id: "fb_rb", role: "Sağ Bek", top: 56.3, left: 15.2, answer: "Şener", aliases: ["sener", "sener ozbayrakli", "şener özbayraklı"] },
-
-{ id: "fb_cm", role: "Orta Saha", top: 74.0, left: 28.3, answer: "Ozan Tufan", aliases: ["ozan tufan", "ozan"] },
-
-{ id: "fb_rw", role: "Sağ Kanat", top: 98.3, left: 25.5, answer: "Lazar Markovic", aliases: ["markovic", "lazar markovic"] }
-
-]
-
-}
-
+// OYUN 5: KADROLOJİ
+// x, y: oyuncunun sahadaki yeri (%). "answers" olanlar tahmin edilecek oyuncular.
+const KD_PLAYERS = [
+  { x: 50, y: 11.5, role: "Kaleci", name: "Volkan", keeper: true, answers: ["volkan", "volkan demirel"] },
+  { x: 14, y: 35, role: "Sağ bek", name: "Şener", answers: ["şener", "şener özbayraklı"] },
+  { x: 37, y: 32, num: 4, name: "S. Kjaer" },
+  { x: 63, y: 32, num: 22, name: "B. Alves" },
+  { x: 86, y: 35, num: 88, name: "Caner" },
+  { x: 23, y: 60, role: "Orta saha", name: "Ozan Tufan", answers: ["ozan", "ozan tufan"] },
+  { x: 50, y: 56, num: 5, name: "Mehmet" },
+  { x: 77, y: 60, num: 14, name: "R. Meireles" },
+  { x: 20, y: 85, role: "Sağ kanat", name: "L. Markovic", answers: ["markovic", "lazar markovic"] },
+  { x: 50, y: 89, num: 9, name: "Fernandao" },
+  { x: 80, y: 85, num: 17, name: "Nani" }
 ];
+const KD_SECONDS = 120;
+let kd = null;
 
+const kdEl = id => document.getElementById(id);
+const kdVisible = () => !kdEl("game-eksikim").classList.contains("hidden");
 
-
-const EKSIKIM_STORAGE_KEY = "backoyun_eksikim_leaderboard_v1";
-
-let eksikimActiveUser = "";
-
-let eksikimMatchIdx = 0;
-
-let eksikimScore = 0;
-
-let eksikimCorrectTotal = 0;
-
-let eksikimWrongsLeft = 3;
-
-let eksikimSelectedSlotId = null;
-
-let eksikimSolvedIds = new Set();
-
-let eksikimMissedIds = new Set();
-
-let eksikimLockedMatches = new Set();
-
-let eksikimCompletedMatches = new Set();
-
-let eksikimSubmitted = false;
-
-let eksikimLeaderboardCache = [];
-
-
-
-function getEksikimTotalMysteries() {
-
-return eksikimMatches.reduce((sum, m) => sum + m.slots.length, 0);
-
+function resetKd() {
+  if (kd) { clearInterval(kd.tick); clearTimeout(kd.endDelay); }
+  kd = { owner: currentPlayer?.username, phase: "ready", found: new Set(), lives: 3,
+         selected: 0, deadline: 0, revealed: false, seen: false, note: "" };
+  kdEl("kd-input").value = "";
+  kdEl("kd-flash").classList.remove("on");
+  document.querySelectorAll(".kd-plus").forEach(el => el.remove());
+  kdEl("kd-timer").textContent = KD_SECONDS;
+  kdEl("kd-timer").classList.remove("low");
+  renderKd();
 }
 
+function initEksikimGame() {
+  loadKdBoard();
+  const newUser = !kd || kd.owner !== currentPlayer?.username;
+  if (newUser || (kd.phase === "over" && kd.seen)) resetKd();
+  if (kd.phase === "ready") openKdHelp();
+  else if (kd.phase === "over") showKdResult();
+}
 
+function openKdHelp() {
+  const d = kdEl("kd-help");
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
 
-function sortEksikimEntries(list) {
+// Süre, yardım sayfası ilk kez kapatılınca başlar.
+function startKdTimer() {
+  if (!kd || kd.phase !== "ready" || !kdVisible()) return;
+  kd.phase = "playing";
+  kd.deadline = Date.now() + KD_SECONDS * 1000;
+  kd.tick = setInterval(() => {
+    const left = Math.max(0, Math.ceil((kd.deadline - Date.now()) / 1000));
+    kdEl("kd-timer").textContent = left;
+    kdEl("kd-timer").classList.toggle("low", left <= 20);
+    if (!left) finishKd();
+  }, 250);
+  renderKd();
+}
 
-return [...list].sort((a, b) => {
+function renderKd() {
+  const playing = kd.phase !== "over";
+  kdEl("kd-players").innerHTML = KD_PLAYERS.map((p, i) => {
+    const found = kd.found.has(i);
+    const hidden = p.answers && !found && !kd.revealed;
+    let cls = "kd-player" + (p.keeper ? " keeper" : "");
+    if (hidden) cls += " hide" + (playing && kd.selected === i ? " sel" : "");
+    else if (p.answers) cls += found ? " found" : " shown";
+    const mark = p.answers ? (hidden ? "?" : found ? "✓" : "!") : p.num;
+    const tag = hidden ? "button" : "div";
+    const attr = hidden ? `type="button" onclick="selectKdSlot(${i})"` : "";
+    return `<${tag} class="${cls}" style="left:${p.x}%;top:${p.y}%" ${attr}>
+      <svg viewBox="0 0 140 125"><path d="M45 3Q70 25 95 3L132 24L138 62L108 68V122H32V68L2 62L8 24Z"/><text x="70" y="78">${mark}</text></svg>
+      <em>${hidden ? p.role : p.name}</em></${tag}>`;
+  }).join("");
+  kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => `<span class="${i < kd.lives ? "" : "off"}">⚽</span>`).join("");
+  const locked = kd.phase !== "playing" || kd.lives <= 0 || kd.selected === null;
+  kdEl("kd-input").disabled = locked;
+  kdEl("kd-guess").disabled = locked;
+  kdEl("kd-finish").textContent = playing ? "Oyunu Bitir ve Kaydet" : "Sonucu Gör";
+}
 
-if (b.score !== a.score) return b.score - a.score;
+function selectKdSlot(i) {
+  if (kd.phase !== "playing" || kd.lives <= 0) return;
+  kd.selected = i;
+  renderKd();
+  kdEl("kd-input").focus();
+}
 
-if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+function submitKdGuess() {
+  if (kd.phase !== "playing" || kd.lives <= 0 || kd.selected === null) return;
+  if (Date.now() >= kd.deadline) return finishKd();
+  const input = kdEl("kd-input");
+  const guess = normalizeText(input.value);
+  if (!guess) return;
+  const i = kd.selected;
+  const player = KD_PLAYERS[i];
+  input.value = "";
 
-return b.timestamp - a.timestamp;
+  if (player.answers.map(normalizeText).includes(guess)) {
+    kd.found.add(i);
+    const next = KD_PLAYERS.findIndex((p, n) => p.answers && !kd.found.has(n));
+    kd.selected = next < 0 ? null : next;
+    const plus = document.createElement("div");
+    plus.className = "kd-plus";
+    plus.textContent = "+25";
+    plus.style.left = player.x + "%";
+    plus.style.top = player.y - 6 + "%";
+    plus.addEventListener("animationend", () => plus.remove());
+    kdEl("kd-flash").parentElement.appendChild(plus);
+    renderKd();
+    if (next < 0) endKdAfter(1500);
+  } else {
+    kd.lives--;
+    const flash = kdEl("kd-flash");
+    flash.innerHTML = "<b>YANLIŞ !</b>" + (kd.lives ? "<span>TEKRAR DENE.</span>" : "");
+    flash.classList.remove("on");
+    void flash.offsetWidth; // animasyonu baştan başlat
+    flash.classList.add("on");
+    renderKd();
+    if (!kd.lives) endKdAfter(2000);
+  }
+  if (!input.disabled) input.focus();
+}
 
+// Son animasyon görünsün diye kısa bekleme; bu sırada süre durur.
+function endKdAfter(ms) {
+  clearInterval(kd.tick);
+  kd.selected = null;
+  renderKd();
+  kd.endDelay = setTimeout(finishKd, ms);
+}
+
+function kdFinishClick() {
+  if (kd.phase === "over") showKdResult();
+  else finishKd();
+}
+
+async function finishKd() {
+  if (!kd || kd.phase === "over") return;
+  clearInterval(kd.tick);
+  clearTimeout(kd.endDelay);
+  kd.phase = "over";
+  kd.selected = null;
+  const game = kd;
+  game.note = guestMode ? "Misafir puanları tabloya kaydedilmez." : "Puanın kaydediliyor...";
+  renderKd();
+  showKdResult();
+
+  // Çıkış yapıldıysa veya hesap değiştiyse kaydetme.
+  if (guestMode || !currentPlayer || currentPlayer.username !== game.owner) return;
+  try {
+    const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.eksikimTable}`, {
+      method: "POST",
+      headers: { apikey: CLOUD_CONFIG.anonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ username: game.owner, score: game.found.size * 25 })
+    });
+    game.note = res.ok ? "Puanın tabloya kaydedildi."
+      : res.status === 409 ? "Tabloda ilk oyununun puanı geçerli."
+      : "Puan kaydedilemedi (hata " + res.status + ").";
+  } catch (e) {
+    game.note = "Puan kaydedilemedi. İnternet bağlantını kontrol et.";
+  }
+  if (kd === game) kdEl("kd-end-note").textContent = game.note;
+  loadKdBoard();
+}
+
+function showKdResult() {
+  if (!kdVisible()) return;
+  const n = kd.found.size;
+  kd.seen = true;
+  kdEl("kd-help").close();
+  kdEl("kd-end-title").textContent = n === 4 ? "TEBRİKLER !" : "OYUN BİTTİ !";
+  kdEl("kd-end-result").innerHTML = `<span>${n}/4</span><span>${n * 25} puan</span>`;
+  kdEl("kd-end-note").textContent = kd.note;
+  if (!kdEl("kd-end").open) kdEl("kd-end").showModal();
+}
+
+function revealKdAnswers() {
+  kd.revealed = true;
+  kdEl("kd-end").close();
+  renderKd();
+}
+
+async function loadKdBoard() {
+  const body = kdEl("kd-rows");
+  const message = text => `<tr><td colspan="2">${text}</td></tr>`;
+  try {
+    const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.eksikimTable}?select=username,score&order=score.desc,created_at.asc&limit=100`,
+      { headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` } });
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    body.innerHTML = rows.length
+      ? rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
+      : message("Henüz puan yok.");
+  } catch (e) {
+    body.innerHTML = message("Puan tablosu yüklenemedi.");
+  }
+}
+
+kdEl("kd-help").addEventListener("close", startKdTimer);
+kdEl("kd-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submitKdGuess(); }
 });
-
-}
-
-
-
-function readLocalEksikimLeaderboard() {
-
-try {
-
-const raw = localStorage.getItem(EKSIKIM_STORAGE_KEY);
-
-const parsed = raw ? JSON.parse(raw) : [];
-
-return Array.isArray(parsed) ? parsed : [];
-
-} catch (e) {
-
-return [];
-
-}
-
-}
-
-
-
-function writeLocalEksikimLeaderboard(list) {
-
-localStorage.setItem(EKSIKIM_STORAGE_KEY, JSON.stringify(list));
-
-}
-
-
-
-async function fetchEksikimLeaderboard() {
-
-const localList = readLocalEksikimLeaderboard();
-
-if (!isCloudEnabled()) {
-
-eksikimLeaderboardCache = sortEksikimEntries(localList);
-
-return eksikimLeaderboardCache;
-
-}
-
-
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.eksikimTable}?select=*&order=score.desc,correct_count.desc,created_at.desc`;
-
-const res = await fetch(endpoint, {
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
-
-}
-
-});
-
-if (!res.ok) throw new Error("Eksikim read failed");
-
-const rows = await res.json();
-
-const normalized = rows.map(r => ({
-
-id: r.id,
-
-username: r.username,
-
-score: Number(r.score),
-
-correctCount: Number(r.correct_count),
-
-timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
-
-}));
-
-eksikimLeaderboardCache = sortEksikimEntries(normalized);
-
-writeLocalEksikimLeaderboard(eksikimLeaderboardCache);
-
-return eksikimLeaderboardCache;
-
-} catch (e) {
-
-eksikimLeaderboardCache = sortEksikimEntries(localList);
-
-return eksikimLeaderboardCache;
-
-}
-
-}
-
-
-
-async function persistEksikimEntry(entry) {
-if (guestMode) return;
-
-const updatedLocal = sortEksikimEntries([...readLocalEksikimLeaderboard(), entry]);
-
-writeLocalEksikimLeaderboard(updatedLocal);
-
-eksikimLeaderboardCache = updatedLocal;
-
-
-
-if (!isCloudEnabled()) return;
-
-
-
-const summaryEl = document.getElementById("eksikim-summary");
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.eksikimTable}`;
-
-const res = await fetch(endpoint, {
-
-method: "POST",
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-
-"Content-Type": "application/json",
-
-"Prefer": "return=representation"
-
-},
-
-body: JSON.stringify({
-
-username: entry.username,
-
-score: entry.score,
-
-correct_count: entry.correctCount
-
-})
-
-});
-
-const responseText = await res.text();
-
-if (!res.ok) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Supabase Kayıt Hatası (${res.status}): ${responseText}</span>`;
-
-}
-
-return;
-
-}
-
-await fetchEksikimLeaderboard();
-
-renderEksikimLeaderboard();
-
-} catch (e) {
-
-if (summaryEl) {
-
-summaryEl.innerHTML += `<br><span style="color:#FCA5A5; font-weight:700;">Ağ/İstek Hatası: ${e.message}</span>`;
-
-}
-
-}
-
-}
-
-
-
-async function initEksikimGame() {
-
-const badge = document.getElementById("eksikim-storage-badge");
-
-badge.textContent = isCloudEnabled()
-
-? "Ortak Veritabanı Aktif (Herkes Görür)"
-
-: "Yerel Mod";
-
-
-
-await fetchEksikimLeaderboard();
-
-renderEksikimLeaderboard();
-
-
-
-if (!eksikimActiveUser) {
-
-document.getElementById("eksikim-username-step").classList.remove("hidden");
-
-document.getElementById("eksikim-play-step").classList.add("hidden");
-
-}
-
-}
-
-
-
-function startEksikimGame() {
-
-const input = document.getElementById("eksikim-username-input");
-
-const errEl = document.getElementById("eksikim-username-error");
-
-const username = input.value.trim();
-
-
-
-if (!username) {
-
-errEl.textContent = "Lütfen bir kullanıcı adı yaz.";
-
-return;
-
-}
-
-
-
-errEl.textContent = "";
-
-eksikimActiveUser = username;
-
-eksikimMatchIdx = 0;
-
-eksikimScore = 0;
-
-eksikimCorrectTotal = 0;
-
-eksikimWrongsLeft = 3;
-
-eksikimSelectedSlotId = null;
-
-eksikimSolvedIds = new Set();
-
-eksikimMissedIds = new Set();
-
-eksikimLockedMatches = new Set();
-
-eksikimCompletedMatches = new Set();
-
-eksikimSubmitted = false;
-
-
-
-document.getElementById("eksikim-username-step").classList.add("hidden");
-
-document.getElementById("eksikim-play-step").classList.remove("hidden");
-
-document.getElementById("eksikim-finished-box").classList.add("hidden");
-
-document.getElementById("eksikim-feedback").innerHTML = "";
-
-
-
-selectFirstMysterySlot();
-
-renderEksikimBoard();
-
-}
-
-
-
-function selectFirstMysterySlot() {
-
-const match = eksikimMatches[eksikimMatchIdx];
-
-const next = match.slots.find(p => !eksikimSolvedIds.has(p.id) && !eksikimMissedIds.has(p.id));
-
-eksikimSelectedSlotId = next ? next.id : null;
-
-}
-
-
-
-function selectEksikimSlot(slotId) {
-
-if (eksikimSubmitted || eksikimLockedMatches.has(eksikimMatchIdx) || eksikimWrongsLeft <= 0) return;
-
-if (eksikimSolvedIds.has(slotId) || eksikimMissedIds.has(slotId)) return;
-
-
-
-eksikimSelectedSlotId = slotId;
-
-renderEksikimBoard();
-
-const guessInput = document.getElementById("eksikim-guess-input");
-
-guessInput.disabled = false;
-
-guessInput.focus();
-
-document.getElementById("eksikim-guess-btn").disabled = false;
-
-document.getElementById("eksikim-guess-dock").scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-}
-
-
-
-function renderEksikimBoard() {
-
-const match = eksikimMatches[eksikimMatchIdx];
-
-const isCurrentLocked = eksikimLockedMatches.has(eksikimMatchIdx) || eksikimWrongsLeft <= 0 || eksikimSubmitted;
-
-
-
-document.getElementById("eksikim-score").textContent = eksikimScore;
-
-document.getElementById("eksikim-match-num").textContent = eksikimMatchIdx + 1;
-
-document.getElementById("eksikim-wrongs").textContent = eksikimWrongsLeft;
-
-
-
-document.getElementById("eksikim-tabs").innerHTML = eksikimMatches.map((m, idx) => {
-
-let cls = "eksikim-tab";
-
-let suffix = "";
-
-if (idx === eksikimMatchIdx) cls += " active";
-
-if (eksikimLockedMatches.has(idx)) {
-
-cls += " locked";
-
-suffix = " (Kilitli)";
-
-} else if (eksikimCompletedMatches.has(idx)) {
-
-cls += " completed";
-
-suffix = " (Tamam)";
-
-}
-
-return `<div class="${cls}">Kadro ${idx + 1}: ${m.title}${suffix}</div>`;
-
-}).join("");
-
-
-
-document.getElementById("eksikim-pitch-title").textContent = match.title;
-
-document.getElementById("eksikim-pitch-sub").textContent = `${match.subtitle} • Oyuncu: ${eksikimActiveUser}`;
-
-
-
-const stageEl = document.getElementById("eksikim-board-stage");
-
-const imgEl = document.getElementById("eksikim-board-img");
-
-stageEl.classList.remove("fallback-mode");
-
-imgEl.classList.remove("hidden");
-
-imgEl.onerror = () => {
-
-imgEl.classList.add("hidden");
-
-stageEl.classList.add("fallback-mode");
-
-};
-
-imgEl.src = match.image;
-
-imgEl.alt = `${match.title} kadro görseli`;
-
-
-
-document.getElementById("eksikim-pins-layer").innerHTML = match.slots.map(slot => {
-
-const isSolved = eksikimSolvedIds.has(slot.id);
-
-const isMissed = eksikimMissedIds.has(slot.id);
-
-const isSelected = eksikimSelectedSlotId === slot.id && !isCurrentLocked;
-
-
-
-let cls = "overlay-pin";
-
-let label = "?";
-
-let disabledAttr = "";
-
-
-
-if (isSolved) {
-
-cls += " solved";
-
-label = slot.answer;
-
-disabledAttr = "disabled";
-
-} else if (isMissed) {
-
-cls += " missed";
-
-label = slot.answer;
-
-disabledAttr = "disabled";
-
-} else if (isCurrentLocked) {
-
-disabledAttr = "disabled";
-
-} else if (isSelected) {
-
-cls += " selected";
-
-}
-
-
-
-return `
-
-<button
-
-type="button"
-
-class="${cls}"
-
-style="top:${slot.top}%; left:${slot.left}%;"
-
-${disabledAttr}
-
-onclick="selectEksikimSlot('${slot.id}')"
-
-title="Tahmin etmek için tıkla"
-
->${label}</button>
-
-`;
-
-}).join("");
-
-
-
-const selectedSlot = match.slots.find(p => p.id === eksikimSelectedSlotId);
-
-const inputEl = document.getElementById("eksikim-guess-input");
-
-const btnEl = document.getElementById("eksikim-guess-btn");
-
-const statusEl = document.getElementById("eksikim-slot-status");
-
-const nextBtn = document.getElementById("eksikim-next-btn");
-
-
-
-if (eksikimSubmitted) {
-
-statusEl.textContent = "Tüm kadrolar tamamlandı!";
-
-inputEl.disabled = true;
-
-btnEl.disabled = true;
-
-nextBtn.disabled = true;
-
-} else if (eksikimLockedMatches.has(eksikimMatchIdx)) {
-
-statusEl.textContent = "Bu kadro kilitlendi (geri dönüş yok). Sıradaki kadroya geç.";
-
-inputEl.disabled = true;
-
-btnEl.disabled = true;
-
-nextBtn.disabled = false;
-
-} else if (selectedSlot) {
-
-statusEl.textContent = "Seçili kutu: ? — Oyuncu adını yaz ve tahmin et.";
-
-inputEl.disabled = false;
-
-btnEl.disabled = false;
-
-nextBtn.disabled = false;
-
-} else {
-
-statusEl.textContent = "Bu kadrodaki tüm oyuncular tamamlandı! Sıradaki kadroya geçebilirsin.";
-
-inputEl.disabled = true;
-
-btnEl.disabled = true;
-
-nextBtn.disabled = false;
-
-}
-
-
-
-nextBtn.textContent = eksikimMatchIdx === eksikimMatches.length - 1
-
-? "Oyunu Bitir ve Kaydet"
-
-: "Sıradakine Geç →";
-
-}
-
-
-
-function submitEksikimGuess() {
-
-if (eksikimSubmitted || eksikimLockedMatches.has(eksikimMatchIdx)) return;
-
-
-
-const match = eksikimMatches[eksikimMatchIdx];
-
-const slot = match.slots.find(p => p.id === eksikimSelectedSlotId);
-
-const inputEl = document.getElementById("eksikim-guess-input");
-
-const feedbackEl = document.getElementById("eksikim-feedback");
-
-const normGuess = normalizeText(inputEl.value);
-
-
-
-if (!slot || !normGuess) return;
-
-
-
-const valid = [normalizeText(slot.answer), ...slot.aliases.map(normalizeText)];
-
-const isCorrect = valid.includes(normGuess);
-
-inputEl.value = "";
-
-
-
-if (isCorrect) {
-
-eksikimSolvedIds.add(slot.id);
-
-eksikimScore += 10;
-
-eksikimCorrectTotal++;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-success">✅ Doğru! <strong>${slot.answer}</strong> (+10 Puan)</div>`;
-
-selectFirstMysterySlot();
-
-} else {
-
-eksikimWrongsLeft--;
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">❌ Yanlış tahmin! Kalan yanlış hakkı: <strong>${eksikimWrongsLeft}</strong></div>`;
-
-
-
-if (eksikimWrongsLeft <= 0) {
-
-const revealedAnswers = [];
-
-match.slots.forEach(p => {
-
-if (!eksikimSolvedIds.has(p.id)) {
-
-eksikimMissedIds.add(p.id);
-
-revealedAnswers.push(p.answer);
-
-}
-
-});
-
-eksikimLockedMatches.add(eksikimMatchIdx);
-
-eksikimSelectedSlotId = null;
-
-const answerText = revealedAnswers.length > 0 ? ` Doğru cevaplar: <strong>${revealedAnswers.join(", ")}</strong>.` : "";
-
-feedbackEl.innerHTML = `<div class="feedback-banner feedback-error">⛔ 3 yanlış hakkın doldu! Kadro kilitlendi.${answerText}</div>`;
-
-}
-
-}
-
-
-
-renderEksikimBoard();
-
-if (!inputEl.disabled) inputEl.focus();
-
-}
-
-
-
-async function advanceEksikimMatch() {
-
-if (eksikimSubmitted) return;
-
-
-
-const match = eksikimMatches[eksikimMatchIdx];
-
-const allSolved = match.slots.every(p => eksikimSolvedIds.has(p.id));
-
-if (allSolved) {
-
-eksikimCompletedMatches.add(eksikimMatchIdx);
-
-}
-
-eksikimLockedMatches.add(eksikimMatchIdx);
-
-
-
-document.getElementById("eksikim-feedback").innerHTML = "";
-
-
-
-if (eksikimMatchIdx < eksikimMatches.length - 1) {
-
-eksikimMatchIdx++;
-
-eksikimWrongsLeft = 3;
-
-selectFirstMysterySlot();
-
-renderEksikimBoard();
-
-} else {
-
-eksikimSubmitted = true;
-
-renderEksikimBoard();
-
-
-
-const totalMysteries = getEksikimTotalMysteries();
-
-const entry = {
-
-id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-
-username: eksikimActiveUser,
-
-score: eksikimScore,
-
-correctCount: eksikimCorrectTotal,
-
-timestamp: Date.now()
-
-};
-
-
-
-await persistEksikimEntry(entry);
-
-renderEksikimLeaderboard();
-
-
-
-document.getElementById("eksikim-finished-box").classList.remove("hidden");
-
-document.getElementById("eksikim-summary").innerHTML =
-
-`<strong>${eksikimActiveUser}</strong> için KADROLOJİ bitti. Toplam Puan: <strong>${eksikimScore}</strong> (Doğru: <strong>${eksikimCorrectTotal} / ${totalMysteries}</strong>).`;
-
-}
-
-}
-
-
-
-function resetEksikimForNewPlayer() {
-
-eksikimActiveUser = "";
-
-document.getElementById("eksikim-username-input").value = "";
-
-document.getElementById("eksikim-play-step").classList.add("hidden");
-
-document.getElementById("eksikim-username-step").classList.remove("hidden");
-
-document.getElementById("eksikim-username-input").focus();
-
-}
-
-
-
-function renderEksikimLeaderboard() {
-
-const tbody = document.getElementById("eksikim-leaderboard-body");
-
-const board = eksikimLeaderboardCache.length > 0 ? eksikimLeaderboardCache : sortEksikimEntries(readLocalEksikimLeaderboard());
-
-const totalMysteries = getEksikimTotalMysteries();
-
-
-
-if (board.length === 0) {
-
-tbody.innerHTML = `
-
-<tr>
-
-<td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">
-
-Henüz kayıt yok. İlk kullanıcı adını yazıp zirveye yerleş!
-
-</td>
-
-</tr>
-
-`;
-
-return;
-
-}
-
-
-
-tbody.innerHTML = board.map((entry, idx) => {
-
-const medal = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-
-return `
-
-<tr class="${idx === 0 ? 'rank-1' : ''}">
-
-<td>${medal}</td>
-
-<td>${entry.username}</td>
-
-<td>${entry.score}</td>
-
-<td>${entry.correctCount} / ${totalMysteries}</td>
-
-</tr>
-
-`;
-
-}).join("");
-
-}
-
-
-
-document.getElementById("eksikim-username-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-startEksikimGame();
-
-}
-
-});
-
-
-
-document.getElementById("eksikim-guess-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-submitEksikimGuess();
-
-}
-
-});
-
-
-
-// ==========================================
