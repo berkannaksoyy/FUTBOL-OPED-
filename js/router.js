@@ -189,3 +189,10 @@ return String(str || "")
 
 
 // ==========================================
+// Pencereler açılınca çarpı seçili kalmasın
+const nativeShowModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () {
+  nativeShowModal.call(this);
+  this.tabIndex = -1;
+  this.focus();
+};
