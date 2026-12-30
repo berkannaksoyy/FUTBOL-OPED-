@@ -34,7 +34,7 @@
 
 .ha-finish{padding:32px 20px;text-align:center;border-color:#65c92a;box-shadow:0 0 28px rgba(101,201,42,.25)}
 .ha-finish-title{font-size:1.3rem;font-weight:800;color:#fffbeb;letter-spacing:1px}
-.ha-finish-score{margin-top:8px;font-size:clamp(1.4rem,7vw,2.6rem);font-weight:900;color:#86e62c;white-space:nowrap}
+.ha-finish-score{margin-top:8px; font-size:clamp(1.15rem,5.8vw,2.6rem);font-weight:900;color:#86e62c;white-space:nowrap}
 .ha-finish.perfect .ha-finish-title{color:#fbbf24;font-size:1.7rem}
 .ha-note{min-height:1.4em;margin:10px 0 18px;color:var(--text-muted);font-size:.85rem}
 .ha-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
