@@ -16,22 +16,17 @@
 .ha-stage.warn .ha-bar div{background:#f59e0b}
 .ha-stage.danger .ha-bar div{background:#ef4444}
 .ha-stage.danger .ha-time b{color:#f87171}
-.ha-label{color:#86efac;font-size:.8rem;font-weight:800;letter-spacing:4px}
-.ha-question{margin:8px 0 20px;font-size:clamp(1.25rem,5vw,1.65rem);font-weight:800;line-height:1.35;color:#fffbeb}
+.ha-question{max-width:30ch;margin:0 auto 20px;font-size:clamp(1.05rem,4vw,1.25rem);font-weight:600;line-height:1.55;text-align:center;text-wrap:balance;color:#dbe6ff}
 .ha-field{display:flex;gap:6px;padding:6px;border:1px solid #3b5998;border-radius:16px;background:#0f1b40}
 .ha-field:focus-within{border-color:#86e62c;box-shadow:0 0 0 3px rgba(134,230,44,.18)}
 .ha-field input[type="text"]{flex:1;min-width:0;width:auto;margin:0;padding:12px;border:0;background:none;box-shadow:none;outline:0;font-size:1.05rem}
 .ha-field .btn-primary{flex:none;border-radius:11px;padding:12px 22px}
 
-.ha-feedback{min-height:1.5em;margin-top:14px;padding-left:12px;border-left:4px solid transparent;color:#b9c6e4;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ha-feedback.ok{border-color:#7ccc45}
-.ha-feedback.no{border-color:#ef4444;color:#fecaca}
-.ha-feedback.repeat{border-color:#fbbf24;color:#fbbf24;font-weight:900;animation:ha-flash 1.5s ease-out forwards}
+.ha-feedback{min-height:1.5em;margin-top:10px;text-align:center;line-height:1.5;white-space:nowrap}
+.ha-feedback.repeat{color:#fbbf24;font-weight:900;animation:ha-flash 1.5s ease-out forwards}
 @keyframes ha-flash{0%,30%,60%{opacity:1}15%,45%{opacity:.25}100%{opacity:0}}
 
-.ha-group{margin-top:18px}
-.ha-group h4{margin-bottom:8px;font-size:.9rem;color:#86efac}
-.ha-group.no h4{color:#fca5a5}
+.ha-group{margin-top:10px}
 .ha-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none}
 .ha-grid li{display:flex;align-items:center;justify-content:center;min-height:40px;padding:6px 8px;border:1px solid #2b4a8a;border-radius:10px;background:#0f1b40;color:#fffbeb;font-size:.82rem;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .ha-group.ok li,.ha-all li.hit{border-color:#65c92a;background:rgba(101,201,42,.18);color:#d9f99d}
