@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="css/closest.css">
 <link rel="stylesheet" href="css/top10.css">
 <link rel="stylesheet" href="css/kadroloji.css">
-<link rel="stylesheet" href="css/fast.css">
+<link rel="stylesheet" href="css/fast.css?v=2">
 
 
 </head>
@@ -668,19 +668,16 @@
       <div class="ha-score"><b id="fast-score">0</b> puan</div>
     </div>
     <div class="ha-bar"><div id="fast-bar-fill"></div></div>
-    <div class="ha-label">SORU</div>
     <h3 class="ha-question">Son 20 yılda (2006-2026) dört büyüklerde oynamış Brezilyalılar</h3>
     <div class="ha-field">
-      <input type="text" id="fast-guess-input" placeholder="Futbolcu adını yaz" aria-label="Futbolcu adı" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <input type="text" id="fast-guess-input" placeholder="Buraya yazınız" aria-label="Futbolcu adı" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
       <button type="button" class="btn-primary" id="fast-guess-btn" onclick="submitFastGuess()">Gönder</button>
     </div>
     <div class="ha-feedback" id="fast-feedback" aria-live="polite"></div>
     <div class="ha-group ok hidden" id="fast-ok-group">
-      <h4>Doğru cevaplar</h4>
       <ul class="ha-grid" id="fast-ok-list"></ul>
     </div>
     <div class="ha-group no hidden" id="fast-no-group">
-      <h4>Yanlış cevaplar</h4>
       <ul class="ha-grid" id="fast-no-list"></ul>
     </div>
   </div>
@@ -1400,7 +1397,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/closest.js"></script>
 <script defer src="js/games/top10.js"></script>
 <script defer src="js/games/eksikim.js?v=2"></script>
-<script defer src="js/games/fast.js?v=2"></script>
+<script defer src="js/games/fast.js?v=4"></script>
 <script defer src="js/games/quiz.js"></script>
 <script defer src="js/games/wordle.js"></script>
 <script defer src="js/games/enler.js"></script>
