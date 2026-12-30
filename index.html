@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/kadroloji.css">
 <link rel="stylesheet" href="css/fast.css?v=2">
 <link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/harfspace.css">
 
 
 </head>
@@ -755,123 +756,67 @@
 
 
 <!-- OYUN 8: HARF-SPACE -->
-
 <section id="game-wordle" class="game-panel hidden">
+  <div class="hs-wrap">
+    <div class="hs-head">
+      <h2>HARF-SPACE</h2>
+      <button type="button" class="hs-info" onclick="openWordleHelp()" aria-label="Nasıl oynanır">i</button>
+    </div>
+    <p class="hs-sub">Bulduğun harflerle futbolcunun adını ortaya çıkarabilecek misin? Cevabın evetse hadi göster kendini!</p>
 
-<div class="panel-header">
+    <div class="hs-card" id="hs-card">
+      <div class="hs-stats">
+        <div class="hs-stat"><small>TAHMİN</small><div class="hs-balls" id="hs-balls" role="img"></div></div>
+        <div class="hs-stat"><small>SÜRE</small><strong id="hs-time">4:00</strong></div>
+        <div class="hs-stat"><small>PUAN</small><strong id="wordle-score">100</strong></div>
+      </div>
+      <div class="hs-timebar"><i id="hs-timefill"></i></div>
+      <div id="wordle-board" class="hs-board"></div>
+      <div id="hs-warning" class="hs-warning hidden" role="alert">EKSİK HARFLERİ TAMAMLA !</div>
+      <div id="wordle-keyboard" class="hs-keyboard"></div>
 
-<div>
+      <div id="hs-result" class="hs-result hidden" aria-live="polite">
+        <h3 id="hs-result-title"></h3>
+        <p class="hs-result-text" id="hs-result-text"></p>
+        <p class="hs-result-note" id="hs-result-note"></p>
+        <p class="hs-answer hidden" id="hs-answer"></p>
+        <div class="hs-actions">
+          <button type="button" class="btn-primary hidden" id="hs-reveal-btn" onclick="toggleWordleAnswer()">CEVABI GÖR</button>
+          <button type="button" class="hs-secondary" onclick="replayWordle()">Tekrar Oyna</button>
+        </div>
+      </div>
+    </div>
 
-<h2>🔠 HARF-SPACE</h2>
+    <div class="leaderboard-card hs-board-table">
+      <div class="leaderboard-title">PUAN TABLOSU</div>
+      <table class="leaderboard-table">
+        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+        <tbody id="wordle-leaderboard-body"></tbody>
+      </table>
+    </div>
+  </div>
 
-<p style="color: var(--text-muted); font-size: 0.9rem;">Bulduğun harflerle futbolcunun adını ortaya çıkarabilecek misin? Cevabın evetse hadi göster kendini!</p>
-
-</div>
-
-<div class="score-pill">Tahmin: <span id="wordle-attempt-num">0</span>/6 | Puan: <span id="wordle-score">0</span></div>
-
-</div>
-
-
-
-<div id="wordle-username-step" class="closest-box">
-
-<div class="match-meta">
-
-<span>KULLANICI GİRİŞİ</span>
-
-<span>6 HAK • İPUÇSUZ</span>
-
-</div>
-
-<div class="closest-question-title">Başlamadan önce sıralamada görünecek kullanıcı adını yaz:</div>
-
-<div class="guess-controls">
-
-<input type="text" id="wordle-username-input" placeholder="Kullanıcı adın..." autocomplete="off" />
-
-<button class="btn-primary" onclick="startWordleGame()">Oyuna Başla</button>
-
-</div>
-
-<div id="wordle-username-error" class="error-msg"></div>
-
-</div>
-
-
-
-<div id="wordle-play-step" class="closest-box hidden">
-
-<div class="match-meta">
-
-<span>OYUNCU: <strong id="wordle-active-user"></strong></span>
-
-</div>
-
-
-
-<div id="wordle-board" class="wordle-board"></div>
-
-<div id="wordle-feedback" style="min-height:24px;"></div>
-
-<div id="wordle-keyboard" class="wordle-keyboard"></div>
-
-
-
-<div id="wordle-reveal-screen" class="wordle-reveal-card hidden">
-
-<p style="color:var(--text-muted); margin-bottom:14px;" id="wordle-reveal-summary"></p>
-
-<button class="btn-primary" id="wordle-reveal-btn" onclick="revealWordleAnswer()">CEVABI GÖR</button>
-
-<div id="wordle-answer-wrap" class="hidden">
-
-<div style="font-size:0.9rem; font-weight:800; color:var(--gold-light); letter-spacing:1px; margin-top:16px;">DOĞRU CEVAP</div>
-
-<div class="wordle-reveal-name" id="wordle-reveal-name"></div>
-
-<button class="btn-primary" onclick="resetWordleForNewPlayer()">Yeni Oyuncu</button>
-
-</div>
-
-</div>
-
-</div>
-
-
-
-<div class="leaderboard-card">
-
-<div class="leaderboard-title">LİDERLİK SIRALAMASI</div>
-
-<div style="overflow-x:auto;">
-
-<table class="leaderboard-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-
-<th>Kullanıcı Adı</th>
-
-<th>Puan</th>
-
-<th>Tahmin</th>
-
-</tr>
-
-</thead>
-
-<tbody id="wordle-leaderboard-body"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+  <dialog id="hs-help" class="hs-help" aria-labelledby="hs-help-title">
+    <button type="button" class="hs-close" onclick="closeWordleHelp()" aria-label="Kapat">✕</button>
+    <h3 id="hs-help-title">Nasıl Oynanır?</h3>
+    <p>Verilen harf kutucuklarını kullanarak gizli futbolcuyu altı tahmin hakkı içinde doğru bulmaya çalış.</p>
+    <p>Ekrandaki klavyeyi kullanarak harf sayısına uygun bir futbolcu yazın ve “Gönder” butonuna basın. Hatalı bir harf yazdığınızda “Sil” butonu ile geri alabilirsiniz.</p>
+    <p>Her tahminden sonra kutucukların renkleri değişerek size doğru cevaba ne kadar yaklaştığınızı gösterir:</p>
+    <ul class="hs-legend">
+      <li><i style="background:#3f9e28"></i>Yeşil: Harf var ve doğru yerde.</li>
+      <li><i style="background:#c27c0e"></i>Sarı/Turuncu: Harf var ama yanlış yerde.</li>
+      <li><i style="background:#2a3356"></i>Gri: Harf gizli futbolcunun adında hiç yok.</li>
+    </ul>
+    <h4>Puanlama Sistemi</h4>
+    <ul class="hs-points">
+      <li>1. Tahmin <b>100 puan</b></li>
+      <li>2. Tahmin <b>90 puan</b></li>
+      <li>3. Tahmin <b>80 puan</b></li>
+      <li>4. Tahmin <b>70 puan</b></li>
+      <li>5. Tahmin <b>60 puan</b></li>
+      <li>6. Tahmin <b>50 puan</b></li>
+    </ul>
+  </dialog>
 </section>
 
 
@@ -1345,7 +1290,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/eksikim.js?v=2"></script>
 <script defer src="js/games/fast.js?v=4"></script>
 <script defer src="js/games/quiz.js?v=2"></script>
-<script defer src="js/games/wordle.js"></script>
+<script defer src="js/games/wordle.js?v=2"></script>
 <script defer src="js/games/enler.js"></script>
 <script defer src="js/games/terskose.js"></script>
 <script defer src="js/games/logomotif.js"></script>
