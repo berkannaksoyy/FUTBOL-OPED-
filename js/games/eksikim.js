@@ -1,33 +1,40 @@
 // OYUN 5: KADROLOJİ
 // x, y: oyuncunun sahadaki yeri (%). "answers" olanlar tahmin edilecek oyuncular.
 const KD_PLAYERS = [
-  { x: 50, y: 11.5, role: "Kaleci", name: "Volkan", keeper: true, answers: ["volkan", "volkan demirel"] },
-  { x: 14, y: 35, role: "Sağ bek", name: "Şener", answers: ["şener", "şener özbayraklı"] },
+  { x: 50, y: 11.5, role: "Kaleci", name: "Volkan", num: 1, keeper: true, answers: ["volkan", "volkan demirel"] },
+  { x: 14, y: 35, role: "Sağ bek", name: "Şener", num: 19, answers: ["şener", "şener özbayraklı"] },
   { x: 37, y: 32, num: 4, name: "S. Kjaer" },
   { x: 63, y: 32, num: 22, name: "B. Alves" },
   { x: 86, y: 35, num: 88, name: "Caner" },
-  { x: 23, y: 60, role: "Orta saha", name: "Ozan Tufan", answers: ["ozan", "ozan tufan"] },
+  { x: 23, y: 60, role: "Orta saha", name: "Ozan Tufan", num: 8, answers: ["ozan", "ozan tufan"] },
   { x: 50, y: 56, num: 5, name: "Mehmet" },
   { x: 77, y: 60, num: 14, name: "R. Meireles" },
-  { x: 20, y: 85, role: "Sağ kanat", name: "L. Markovic", answers: ["markovic", "lazar markovic"] },
+  { x: 20, y: 85, role: "Sağ kanat", name: "L. Markovic", num: 50, answers: ["markovic", "lazar markovic"] },
   { x: 50, y: 89, num: 9, name: "Fernandao" },
   { x: 80, y: 85, num: 17, name: "Nani" }
 ];
 const KD_SECONDS = 120;
 let kd = null;
 
+// Süre halkasının rengi: yeşil, 20 sn kala turuncu, 10 sn kala kırmızı.
+function paintKdTimer(left) {
+  const el = kdEl("kd-timer");
+  el.textContent = left;
+  el.classList.toggle("warn", left <= 20 && left > 10);
+  el.classList.toggle("low", left <= 10);
+}
+
 const kdEl = id => document.getElementById(id);
 const kdVisible = () => !kdEl("game-eksikim").classList.contains("hidden");
 
 function resetKd() {
-  if (kd) { clearInterval(kd.tick); clearTimeout(kd.endDelay); }
+  if (kd) { clearInterval(kd.tick); clearTimeout(kd.endDelay); clearTimeout(kd.flashTimer); }
   kd = { owner: currentPlayer?.username, phase: "ready", found: new Set(), lives: 3,
-         selected: 0, deadline: 0, revealed: false, seen: false, note: "" };
+         selected: 0, deadline: 0, pausedAt: 0, revealed: false, seen: false, note: "" };
   kdEl("kd-input").value = "";
-  kdEl("kd-flash").classList.remove("on");
+  kdEl("kd-flash").className = "kd-flash";
   document.querySelectorAll(".kd-plus").forEach(el => el.remove());
-  kdEl("kd-timer").textContent = KD_SECONDS;
-  kdEl("kd-timer").classList.remove("low");
+  paintKdTimer(KD_SECONDS);
   renderKd();
 }
 
@@ -51,9 +58,9 @@ function startKdTimer() {
   kd.phase = "playing";
   kd.deadline = Date.now() + KD_SECONDS * 1000;
   kd.tick = setInterval(() => {
+    if (kd.pausedAt) return; // yanlış uyarısı sırasında süre durur
     const left = Math.max(0, Math.ceil((kd.deadline - Date.now()) / 1000));
-    kdEl("kd-timer").textContent = left;
-    kdEl("kd-timer").classList.toggle("low", left <= 20);
+    paintKdTimer(left);
     if (!left) finishKd();
   }, 250);
   renderKd();
@@ -67,7 +74,7 @@ function renderKd() {
     let cls = "kd-player" + (p.keeper ? " keeper" : "");
     if (hidden) cls += " hide" + (playing && kd.selected === i ? " sel" : "");
     else if (p.answers) cls += found ? " found" : " shown";
-    const mark = p.answers ? (hidden ? "?" : found ? "✓" : "!") : p.num;
+    const mark = hidden ? "?" : p.num;
     const tag = hidden ? "button" : "div";
     const attr = hidden ? `type="button" onclick="selectKdSlot(${i})"` : "";
     return `<${tag} class="${cls}" style="left:${p.x}%;top:${p.y}%" ${attr}>
@@ -75,21 +82,24 @@ function renderKd() {
       <em>${hidden ? p.role : p.name}</em></${tag}>`;
   }).join("");
   kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => `<span class="${i < kd.lives ? "" : "off"}">⚽</span>`).join("");
-  const locked = kd.phase !== "playing" || kd.lives <= 0 || kd.selected === null;
+  kdEl("kd-balls").setAttribute("aria-label", `Kalan tahmin hakkı: ${kd.lives}`);
+  // Halka yalnızca süre akarken döner.
+  kdEl("kd-timer").classList.toggle("run", kd.phase === "playing" && !kd.pausedAt && kd.selected !== null);
+  const locked = kd.phase !== "playing" || kd.pausedAt > 0 || kd.lives <= 0 || kd.selected === null;
   kdEl("kd-input").disabled = locked;
   kdEl("kd-guess").disabled = locked;
   kdEl("kd-finish").textContent = playing ? "Oyunu Bitir ve Kaydet" : "Sonucu Gör";
 }
 
 function selectKdSlot(i) {
-  if (kd.phase !== "playing" || kd.lives <= 0) return;
+  if (kd.phase !== "playing" || kd.lives <= 0 || kd.pausedAt) return;
   kd.selected = i;
   renderKd();
   kdEl("kd-input").focus();
 }
 
 function submitKdGuess() {
-  if (kd.phase !== "playing" || kd.lives <= 0 || kd.selected === null) return;
+  if (kd.phase !== "playing" || kd.lives <= 0 || kd.selected === null || kd.pausedAt) return;
   if (Date.now() >= kd.deadline) return finishKd();
   const input = kdEl("kd-input");
   const guess = normalizeText(input.value);
@@ -113,15 +123,30 @@ function submitKdGuess() {
     if (next < 0) endKdAfter(1500);
   } else {
     kd.lives--;
-    const flash = kdEl("kd-flash");
-    flash.innerHTML = "<b>YANLIŞ !</b>" + (kd.lives ? "<span>TEKRAR DENE.</span>" : "");
-    flash.classList.remove("on");
-    void flash.offsetWidth; // animasyonu baştan başlat
-    flash.classList.add("on");
-    renderKd();
-    if (!kd.lives) endKdAfter(2000);
+    showKdWrong();
   }
   if (!input.disabled) input.focus();
+}
+
+// KİM ATTI ? oyunundaki uyarı penceresinin aynısı (2 saniye).
+function showKdWrong() {
+  const game = kd;
+  const flash = kdEl("kd-flash");
+  flash.className = "kd-flash kk-overlay lose gg-flash";
+  flash.innerHTML = `<div class="kk-card">${game.lives
+    ? "<strong>YANLIŞ&nbsp;!<br>TEKRAR&nbsp;DENE.</strong>"
+    : "<strong>YANLIŞ CEVAP !</strong><span>Tahmin haklarınız bitti.</span>"}</div>`;
+  flash.firstElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (!game.lives) return endKdAfter(2000);
+  game.pausedAt = Date.now();
+  renderKd();
+  game.flashTimer = setTimeout(() => {
+    game.deadline += Date.now() - game.pausedAt;
+    game.pausedAt = 0;
+    flash.className = "kd-flash";
+    renderKd();
+    if (kdVisible() && !kdEl("kd-input").disabled) kdEl("kd-input").focus();
+  }, 2000);
 }
 
 // Son animasyon görünsün diye kısa bekleme; bu sırada süre durur.
@@ -141,6 +166,9 @@ async function finishKd() {
   if (!kd || kd.phase === "over") return;
   clearInterval(kd.tick);
   clearTimeout(kd.endDelay);
+  clearTimeout(kd.flashTimer);
+  kdEl("kd-flash").className = "kd-flash";
+  kd.pausedAt = 0;
   kd.phase = "over";
   kd.selected = null;
   const game = kd;
