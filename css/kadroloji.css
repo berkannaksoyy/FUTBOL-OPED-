@@ -6,14 +6,13 @@
 .kd-card{background:#0f2149;border:1px solid #2b4a8a;border-radius:28px;padding:14px 12px 20px;box-shadow:0 20px 50px #0006}
 .kd-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 8px;color:var(--text-muted);font-weight:600;font-size:.85rem}
 .kd-timer{--ring:#65c92a;position:relative;display:grid;place-content:center;width:68px;height:68px;border-radius:50%;font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--text-main);background:#0b1c40}
-.kd-timer::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--ring) 0 70%,#2b4a8a 70% 100%);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));animation:kdSpin 1.6s linear infinite paused}
-.kd-timer.run::before{animation-play-state:running}
+.kd-timer::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--ring) calc(var(--p,1)*1turn),#2b4a8a 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px))}
 .kd-timer.warn{--ring:#f59e0b;color:#fbbf24}
 .kd-timer.low{--ring:#ef4444;color:#ff7b7b}
-@keyframes kdSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.kd-timer::before{animation:none}}
-.kd-balls{justify-self:end;display:flex;gap:6px;font-size:1.35rem}
-.kd-balls .off{filter:grayscale(1);opacity:.18}
+.kd-balls{justify-self:end;display:flex;gap:5px}
+.kd-balls span{display:block;line-height:0;transition:opacity .4s}
+.kd-balls .off{opacity:.25}
+.kd-ball{width:clamp(22px,6.5vw,28px);height:auto;aspect-ratio:1}
 .kd-score{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;text-align:center;margin:14px 0;align-items:center}
 .kd-score b{display:block;font-size:clamp(1rem,4.6vw,1.45rem)}
 .kd-score strong{display:block;font-size:clamp(1.9rem,9vw,2.8rem);font-weight:900;line-height:1.1}
