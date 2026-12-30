@@ -256,8 +256,9 @@ function renderWordleKeyboard() {
   const kb = hsEl("wordle-keyboard");
   kb.classList.toggle("hidden", wordleRound.over);
   kb.innerHTML = WORDLE_KEYBOARD_ROWS.map(row => `<div class="hs-key-row">${row.map(key => {
-    const cls = key === "DEL" ? "del" : key === "ENTER" ? "send" : keyStates[key] || "";
-    const label = key === "DEL" ? "⌫ Sil" : key === "ENTER" ? "Gönder" : key;
+   const label = key === "DEL"
+  ? '<span class="hs-del-icon">⌫</span><span>Sil</span>'
+  : key === "ENTER" ? "Gönder" : key;
     return `<button type="button" class="hs-key ${cls}" onclick="handleWordleKey('${key}')">${label}</button>`;
   }).join("")}</div>`).join("");
 }
@@ -270,7 +271,7 @@ function renderWordleResult() {
   if (!over) return;
 
   box.classList.toggle("lost", !won);
-  hsEl("hs-result-title").textContent = won ? "TEBRİKLER!" : "MALESEF !";
+  hsEl("hs-result-title").textContent = won ? "TEBRİKLER!" : "MAALESEF !";
   if (won) hsEl("hs-result-text").innerHTML = `TOPLAM PUAN : <strong>${wordleScoreNow()}</strong>`;
   else hsEl("hs-result-text").textContent = timedOut ? "SÜRE DOLDU." : "TAHMİNLER BİTTİ.";
   hsEl("hs-result-note").textContent = guestMode
