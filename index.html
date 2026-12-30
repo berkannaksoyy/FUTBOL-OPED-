@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/goalguess.css">
 <link rel="stylesheet" href="css/closest.css">
 <link rel="stylesheet" href="css/top10.css">
+<link rel="stylesheet" href="css/kadroloji.css">
 
 
 </head>
@@ -576,165 +577,66 @@
 
 
 <!-- OYUN 5: KADROLOJİ -->
-
 <section id="game-eksikim" class="game-panel hidden">
-
-<div class="panel-header">
-
-<div>
-
-<h2>🧩 KADROLOJİ</h2>
-
-<p style="color: var(--text-muted); font-size: 0.9rem;">Geçmiş maçların kadrolarında olan eksik oyuncuları hatırla puanları topla.</p>
-
-</div>
-
-<div class="score-pill">
-
-Puan: <span id="eksikim-score">0</span> | Kadro: <span id="eksikim-match-num">1</span>/3 | Yanlış Hakkı: <span id="eksikim-wrongs">3</span>/3
-
-</div>
-
-</div>
-
-
-
-<div id="eksikim-username-step" class="closest-box">
-
-<div class="match-meta">
-
-<span>KULLANICI GİRİŞİ</span>
-
-<span>3 GÖRSEL • GERİ DÖNÜŞSÜZ GEÇİŞ</span>
-
-</div>
-
-<div class="closest-question-title">Başlamadan önce liderlik tablosunda görünecek kullanıcı adını yaz:</div>
-
-<div class="guess-controls">
-
-<input type="text" id="eksikim-username-input" placeholder="Kullanıcı adın..." autocomplete="off" />
-
-<button class="btn-primary" onclick="startEksikimGame()">Oyuna Başla</button>
-
-</div>
-
-<div id="eksikim-username-error" class="error-msg"></div>
-
-</div>
-
-
-
-<div id="eksikim-play-step" class="hidden">
-
-<div class="eksikim-tabs" id="eksikim-tabs"></div>
-
-
-
-<div class="pitch-card">
-
-<div class="pitch-header">
-
-<div>
-
-<div class="pitch-scoreline" id="eksikim-pitch-title"></div>
-
-<div class="pitch-sub" id="eksikim-pitch-sub"></div>
-
-</div>
-
-<button class="btn-secondary" id="eksikim-next-btn" onclick="advanceEksikimMatch()">Sıradakine Geç →</button>
-
-</div>
-
-
-
-<div class="board-stage" id="eksikim-board-stage">
-
-<img id="eksikim-board-img" alt="Maç kadrosu görseli" />
-
-<div id="eksikim-pins-layer"></div>
-
-</div>
-
-
-
-<div class="guess-dock" id="eksikim-guess-dock">
-
-<div class="guess-dock-status" id="eksikim-slot-status">Görseldeki ? kutularından birine tıkla.</div>
-
-<div class="guess-controls">
-
-<input type="text" id="eksikim-guess-input" placeholder="Seçili oyuncunun adını yaz..." autocomplete="off" disabled />
-
-<button class="btn-primary" id="eksikim-guess-btn" onclick="submitEksikimGuess()" disabled>Tahmin Et</button>
-
-</div>
-
-<div id="eksikim-feedback"></div>
-
-</div>
-
-</div>
-
-
-
-<div id="eksikim-finished-box" class="closest-box hidden" style="margin-top:20px; text-align:center;">
-
-<h3 style="font-size:1.7rem; color:var(--gold-light); margin-bottom:8px;">🏁 KADROLOJİ Tamamlandı!</h3>
-
-<p style="color:var(--text-muted); margin-bottom:16px;" id="eksikim-summary"></p>
-
-<button class="btn-primary" onclick="resetEksikimForNewPlayer()">Başka Oyuncu Gir</button>
-
-</div>
-
-</div>
-
-
-
-<div class="leaderboard-card">
-
-<div class="leaderboard-title">
-
-<span>🏆 KADROLOJİ Liderlik Sıralaması</span>
-
-<span style="font-size:0.82rem; color:var(--text-muted);" id="eksikim-storage-badge">Yüksek Puan Zirvede</span>
-
-</div>
-
-<div style="overflow-x:auto;">
-
-<table class="leaderboard-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-
-<th>Kullanıcı Adı</th>
-
-<th>Puan</th>
-
-<th>Doğru Oyuncu</th>
-
-</tr>
-
-</thead>
-
-<tbody id="eksikim-leaderboard-body"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+  <div class="kd-title">
+    <span></span><h2>KADROLOJİ</h2>
+    <button type="button" class="kd-i" onclick="openKdHelp()" aria-label="Nasıl oynanır?">i</button>
+  </div>
+  <div class="kd-card">
+    <div class="kd-top">
+      <div class="kd-date">27 Eylül 2015<br>2015-2016 Sezonu</div>
+      <div class="kd-timer" id="kd-timer">120</div>
+      <div class="kd-balls" id="kd-balls"></div>
+    </div>
+    <div class="kd-score">
+      <div><b>Beşiktaş</b><span>Şenol Güneş</span></div>
+      <div><strong>3 - 2</strong><span>MS (İY 2-1)</span></div>
+      <div><b>Fenerbahçe</b><span>Vitor Pereira</span></div>
+    </div>
+    <div class="kd-pitch">
+      <svg viewBox="0 0 1100 1380" aria-hidden="true">
+        <path d="M30 1380V36H1070V1380M30 72A36 36 0 0 0 66 36M1034 36A36 36 0 0 0 1070 72M250 36V334H850V36M406 36V143H694V36M425 334Q550 455 675 334M388 1380A162 162 0 0 1 712 1380"/>
+      </svg>
+      <div id="kd-players"></div>
+      <div class="kd-flash" id="kd-flash" role="alert"></div>
+    </div>
+    <input type="text" id="kd-input" placeholder="Buraya yazınız..." autocomplete="off">
+    <button type="button" class="kd-guess" id="kd-guess" onclick="submitKdGuess()">Tahmin Et</button>
+  </div>
+  <button type="button" class="kd-finish" id="kd-finish" onclick="kdFinishClick()">Oyunu Bitir ve Kaydet</button>
+  <div class="kd-board">
+    <h3>Puan Tablosu</h3>
+    <table>
+      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+      <tbody id="kd-rows"></tbody>
+    </table>
+  </div>
+
+  <dialog class="kd-dialog" id="kd-help">
+    <button type="button" class="kd-x" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
+    <h3>Nasıl oynanır?</h3>
+    <p>Kadroloji, futbol tarihindeki unutulmaz maçların ilk 11’lerini hafızanı zorlayarak 120 saniye içinde tamamlamaya çalıştığın bir bilgi oyunudur.</p>
+    <p>Ekranın üst kısmında yer alan maç tarihini, sezon bilgisini, takımları, skoru ve teknik direktörleri inceleyerek hangi maçtan bahsedildiğini hatırla.</p>
+    <p>Saha dizilişinde üzerinde “?” bulunan kesik çizgili formalardan tahmin etmek istediğin mevkiye dokun. (Seçili mevki yeşil renkle vurgulanır.)</p>
+    <p>Seçtiğin mevkide o maçta ilk 11 başlayan futbolcunun adını alt kısımdaki “Buraya yazınız...” kutucuğuna yaz. Ardından “Tahmin Et” butonuna dokun.</p>
+    <p>Sağ üst köşedeki 3 futbol topu, kalan yanlış tahmin haklarını gösterir.</p>
+    <p>Tüm eksik mevkileri doğru tamamlayarak kadroyu kur ya da dilediğin an “Oyunu Bitir ve Kaydet” butonuna basarak mevcut ilerlemeni sonlandır ve puanını gör.</p>
+    <h4>Puanlama Sistemi</h4>
+    <ul>
+      <li><span>4 oyuncu</span><b>100 puan</b></li>
+      <li><span>3 oyuncu</span><b>75 puan</b></li>
+      <li><span>2 oyuncu</span><b>50 puan</b></li>
+      <li><span>1 oyuncu</span><b>25 puan</b></li>
+    </ul>
+  </dialog>
+
+  <dialog class="kd-dialog kd-end" id="kd-end">
+    <h3 id="kd-end-title"></h3>
+    <div class="kd-result" id="kd-end-result"></div>
+    <p id="kd-end-note"></p>
+    <button type="button" class="kd-guess" onclick="revealKdAnswers()">Cevapları Gör</button>
+  </dialog>
 </section>
-
-
-
 <!-- OYUN 6: HIZLI ATAK -->
 
 <section id="game-fast" class="game-panel hidden">
@@ -1603,7 +1505,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/goalguess.js"></script>
 <script defer src="js/games/closest.js"></script>
 <script defer src="js/games/top10.js"></script>
-<script defer src="js/games/eksikim.js"></script>
+<script defer src="js/games/eksikim.js?v=2"></script>
 <script defer src="js/games/fast.js"></script>
 <script defer src="js/games/quiz.js"></script>
 <script defer src="js/games/wordle.js"></script>
