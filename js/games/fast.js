@@ -196,10 +196,10 @@ function submitFastGuess() {
     fastScore += 10;
     fastEndTimestamp += 5000;
     fastMaxSeconds = Math.max(fastMaxSeconds, fastSecondsLeft());
-    setFastFeedback(`${match.display} doğru · +10 puan · +5 saniye`, "ok");
+    setFastFeedback("");
   } else {
     fastWrong.unshift({ key: guess, label: raw });
-    setFastFeedback(`${raw} yanlış`, "no");
+    setFastFeedback("");
   }
 
   fastEl("fast-score").textContent = fastScore;
@@ -239,6 +239,10 @@ async function saveFastScore(score) {
       headers: { apikey: CLOUD_CONFIG.anonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ username: currentPlayer.username, score })
     });
+    if (res.status === 409) { // bu kullanıcının puanı zaten kayıtlı
+      note.textContent = "İlk puanın geçerli. Bu puan tabloya eklenmedi.";
+      return;
+    }
     if (!res.ok) throw new Error("save");
     note.textContent = "Puanın tabloya kaydedildi.";
     await refreshFastLeaderboard();
