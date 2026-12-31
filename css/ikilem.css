@@ -56,6 +56,12 @@
 @media (max-width: 600px) { #game-ikilem { padding: 20px 8px; } }
 #ik-feedback { display: none; }
 /* Uzun isimler ve VS yuvarlağı */
-.ik-name { font-size: clamp(.75rem, 3.7vw, 1.4rem); overflow-wrap: normal; }
+.ik-name { font-size: clamp(.75rem, 3.7vw, 1.4rem); overflow-wrap: anywhere; }
 .ik-opt { padding-left: 4px; padding-right: 4px; }
-.ik-vs { top: 85%; }
+
+/* Kartların VS'ye bakan iç taraflarında boşluk */
+.ik-grid > button:first-of-type { padding-right: 16px; }
+.ik-grid > button:last-of-type { padding-left: 16px; }
+
+/* VS tam ortada ve daha küçük */
+.ik-vs { top: 50%; width: 38px; height: 38px; font-size: .8rem; }
