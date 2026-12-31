@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/fast.css?v=2">
 <link rel="stylesheet" href="css/quiz.css">
 <link rel="stylesheet" href="css/harfspace.css?v=2">
+<link rel="stylesheet" href="css/enler.css">
 
 
 </head>
@@ -822,129 +823,82 @@
 
 
 <!-- OYUN 9: FUTBOLUN ENLERİ -->
-
 <section id="game-enler" class="game-panel hidden">
-
-<div class="panel-header">
-
-<div>
-
-<h2>🔝 FUTBOLUN ENLERİ</h2>
-
-<p style="color: var(--text-muted); font-size: 0.9rem;">Futbolu enine boyuna biliyorum diyorsan bu oyun tam sana göre.</p>
-
-</div>
-
-</div>
-
-
-
-<div id="enler-username-step" class="closest-box">
-
-<div class="match-meta">
-
-<span>KULLANICI GİRİŞİ</span>
-
-</div>
-
-<div class="closest-question-title">Kullanıcı adınızı yazınız</div>
-
-<div class="guess-controls">
-
-<input type="text" id="enler-username-input" placeholder="Kullanıcı adınız..." autocomplete="off" />
-
-<button class="btn-primary" onclick="startEnlerGame()">Oyuna Başla</button>
-
-</div>
-
-<div id="enler-username-error" class="error-msg"></div>
-
-</div>
-
-
-
-<div id="enler-play-step" class="closest-box hidden">
-
-<div class="enler-bar">
-
-<div>
-
-<div style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">OYUNCU: <strong id="enler-active-user"></strong></div>
-
-<div class="enler-topic-badge" id="enler-topic-text">2000 sonrası Türkiyede oynamış oyunculardan en kısa takımı oluşturun</div>
-
-</div>
-
-<div class="score-pill">Skor: <span id="enler-total-cm">0</span></div>
-
-</div>
-
-
-
-<input type="text" id="enler-ghost-input" class="ghost-input" autocomplete="off" aria-hidden="true" />
-
-
-
-<div class="enler-pitch-stage" id="enler-pitch-stage">
-
-<img id="enler-pitch-img" src="assets/enler-saha.jpeg" alt="Futbolun Enleri Sahası" />
-
-<div id="enler-circles-layer"></div>
-
-<div id="enler-pitch-overlay" class="enler-pitch-overlay hidden"></div>
-
-</div>
-
-
-
-<div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-
-<button class="btn-secondary" id="enler-new-player-btn" onclick="resetEnlerForNewPlayer()" disabled>Yeni Oyuncu</button>
-
-</div>
-
-
-
-<div id="enler-feedback"></div>
-
-</div>
-
-
-
-<div class="leaderboard-card">
-
-<div class="leaderboard-title">
-
-<span>Liderlik Tablosu</span>
-
-</div>
-
-<div style="overflow-x:auto;">
-
-<table class="leaderboard-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-
-<th>Kullanıcı Adı</th>
-
-<th>Skor</th>
-
-</tr>
-
-</thead>
-
-<tbody id="enler-leaderboard-body"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+  <div class="fe-wrap">
+    <div class="fe-head">
+      <h2>FUTBOLUN ENLERİ</h2>
+      <button type="button" class="fe-info" onclick="openEnlerHelp()" aria-label="Nasıl oynanır">i</button>
+    </div>
+    <p class="fe-sub">Futbolu enine boyuna biliyorum diyorsan bu oyun tam sana göre.</p>
+
+    <div class="fe-card" id="fe-card">
+      <p class="fe-topic">2000 sonrası Türkiyede oynamış oyunculardan en kısa takımı oluşturun</p>
+      <div class="fe-stats">
+        <div><small>SÜRE</small><strong id="fe-time">180</strong></div>
+        <div><small>TOPLAM</small><strong id="fe-total">0 cm</strong></div>
+      </div>
+      <div class="fe-timebar"><i id="fe-timefill"></i></div>
+
+      <div class="fe-pitch">
+        <svg viewBox="0 0 350 500" preserveAspectRatio="none" aria-hidden="true"><path d="M10 10H340V490H10ZM10 250H340M90 10V85H260V10M135 10V38H215V10M90 490V415H260V490M135 490V462H215V490"/><circle cx="175" cy="250" r="48"/></svg>
+        <div id="fe-slots"></div>
+        <div id="fe-warning" class="fe-warning hidden" role="alert">HATALI TERCİH !</div>
+      </div>
+
+      <div class="fe-entry" id="fe-entry">
+        <input type="text" id="fe-input" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send" aria-label="Oyuncu adı" />
+        <button type="button" class="btn-primary" onclick="submitEnlerGuess()">Gönder</button>
+      </div>
+
+      <div class="fe-result hidden" id="fe-result" aria-live="polite">
+        <h3 id="fe-result-title"></h3>
+        <p id="fe-result-text"></p>
+        <p class="fe-note" id="fe-note"></p>
+        <button type="button" class="fe-secondary" onclick="replayEnler()">Tekrar Oyna</button>
+      </div>
+    </div>
+
+    <div class="leaderboard-card fe-table">
+      <div class="leaderboard-title">PUAN TABLOSU <button type="button" class="fe-info" onclick="openEnlerDetails()" aria-label="Detaylı puan tablosu">i</button></div>
+      <table class="leaderboard-table">
+        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+        <tbody id="enler-leaderboard-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <dialog id="fe-help" class="fe-dialog" aria-labelledby="fe-help-title">
+    <button type="button" class="fe-close" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
+    <h3 id="fe-help-title">Nasıl Oynanır ?</h3>
+    <p>Günün kriterine uygun futbolcuları seçerek altı kişilik kadroyu tamamlayıp hedefe ulaş.</p>
+    <p>Saha üzerindeki boş bir pozisyona (+) dokun.<br>Seçtiğin mevkiye uygun bir futbolcunun adını alttaki kutucuğa yaz ve Gönder butonuna bas.</p>
+    <p>Yazdığın futbolcunun hem belirlenen dönem/lig şartını sağlaması hem de seçtiğin mevkide oynamış olması gerekir.</p>
+    <p>Altı oyuncuyu da tamamladığında skorun Puan Tablosu’na kaydedilir ve puanlama sistemine göre puan kazanırsın. En iyi sonucu elde etmek için en doğru tahminleri yap!</p>
+    <h4>Puanlama Sistemi</h4>
+    <p>Kadro tamamlandığında, hedefe en yakın skoru elde eden ilk 3 oyuncu doğrudan ödüllendirilir. Diğer oyuncular ise 3. sıradaki oyuncunun skoruna olan yakınlıklarına göre puan kazanır:</p>
+    <ul>
+      <li>🥇 1. En İyi Skor: <b>100 Puan</b></li>
+      <li>🥈 2. En İyi Skor: <b>90 Puan</b></li>
+      <li>🥉 3. En İyi Skor: <b>80 Puan</b></li>
+    </ul>
+    <p>Diğer Sıralamalar (3. oyuncunun skoruna göre):</p>
+    <ul>
+      <li>0 – 10 cm fark aralığında kalanlar: <b>70 Puan</b></li>
+      <li>11 – 20 cm fark aralığında kalanlar: <b>60 Puan</b></li>
+      <li>21 – 30 cm fark aralığında kalanlar: <b>50 Puan</b></li>
+      <li>30 cm’den fazla fark olanlar: <b>0 Puan</b></li>
+    </ul>
+    <p>Örnek: 3. sıradaki oyuncunun kadro toplamı 1030 cm ise; 1030–1040 cm arası yapanlar 70, 1041–1050 cm arası yapanlar 60, 1051–1060 cm arası yapanlar 50, 1061 cm ve üzeri yapanlar 0 puan alır.</p>
+  </dialog>
+
+  <dialog id="fe-details" class="fe-dialog" aria-labelledby="fe-details-title">
+    <button type="button" class="fe-close" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
+    <h3 id="fe-details-title">Detaylı Puan Tablosu</h3>
+    <table class="leaderboard-table">
+      <thead><tr><th>Kullanıcı Adı</th><th>Skor</th><th>Puan</th></tr></thead>
+      <tbody id="fe-details-body"></tbody>
+    </table>
+  </dialog>
 </section>
 
 
@@ -1291,7 +1245,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/fast.js?v=4"></script>
 <script defer src="js/games/quiz.js?v=2"></script>
 <script defer src="js/games/wordle.js?v=3"></script>
-<script defer src="js/games/enler.js"></script>
+<script defer src="js/games/enler.js?v=3"></script>
 <script defer src="js/games/terskose.js"></script>
 <script defer src="js/games/logomotif.js"></script>
 <script defer src="js/games/ikilem.js"></script>
