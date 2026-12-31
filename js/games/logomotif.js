@@ -130,7 +130,7 @@ function renderLogomotifTime() {
   if (lmRound.over) left = lmRound.timeLeft || 0;
   else if (lmRound.deadline) left = Math.max(0, lmRound.deadline - Date.now());
   const seconds = Math.ceil(left / 1000);
-  lmEl("lg-time").textContent = seconds;
+  lmEl("lg-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   lmEl("lg-timefill").style.width = `${(left / LM_DURATION_MS) * 100}%`;
   lmEl("lg-card").classList.toggle("low-time", seconds <= 30);
 }
@@ -235,7 +235,8 @@ function renderLogomotif() {
   lmEl("lg-balls").setAttribute("aria-label", `${LM_MAX_ATTEMPTS - tried.length} tahmin hakkı kaldı`);
   renderLogomotifTime();
 
-  const percent = over && won ? 100 : LM_MASK_LEVELS[Math.min(tried.length, LM_MASK_LEVELS.length - 1)];
+  // Tur bitince (bilindi, haklar ya da süre bitti) logonun tamamı açılır.
+  const percent = over ? 100 : LM_MASK_LEVELS[Math.min(tried.length, LM_MASK_LEVELS.length - 1)];
   lmEl("lg-logo").style.clipPath = percent === 100 ? "none" : `circle(${percent}% at 50% 50%)`;
 
   lmEl("lg-input").disabled = !deadline;
@@ -250,6 +251,15 @@ function renderLogomotif() {
   // Takımın adı yalnızca bilince gösterilir.
   lmEl("lg-answer").textContent = won ? LM_ANSWER : "";
   lmEl("lg-answer").classList.toggle("hidden", !won);
+  lmEl("lg-reveal").classList.toggle("hidden", !over || won);
+  lmEl("lg-reveal").textContent = "CEVABI GÖR";
+}
+
+function toggleLogomotifAnswer() {
+  const answer = lmEl("lg-answer");
+  answer.textContent = LM_ANSWER;
+  const hidden = answer.classList.toggle("hidden");
+  lmEl("lg-reveal").textContent = hidden ? "CEVABI GÖR" : "CEVABI GİZLE";
 }
 
 // ---------- Puan tablosu (Supabase) ----------
