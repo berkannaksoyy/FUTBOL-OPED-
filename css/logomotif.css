@@ -1,0 +1,58 @@
+/* LOGOMOTİF: yalnızca bu oyunu etkiler */
+#game-logomotif { padding: 28px 16px; }
+.lg-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+.lg-head { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.lg-head h2 { margin: 0; color: #fffbeb; font-size: clamp(1.75rem, 8vw, 2.5rem); font-weight: 900; }
+.lg-info { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
+.lg-sub { margin: 6px 0 16px; color: var(--text-muted); font-size: .9rem; }
+.lg-card { position: relative; padding: 18px 14px; border-radius: 24px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); }
+.lg-stats { display: grid; grid-template-columns: 2.2fr 1fr; align-items: center; }
+.lg-stats > div + div { border-left: 1px solid #2f4a86; }
+#lg-balls { display: flex; justify-content: center; gap: clamp(7px, 2.4vw, 11px); }
+.lg-ball { width: clamp(26px, 7.6vw, 31px); height: auto; transition: opacity .4s, filter .4s; }
+.lg-ball.spent { opacity: .2; filter: grayscale(.6); }
+#lg-time { color: #a7f3b4; font-size: 2rem; font-weight: 800; line-height: 52px; font-variant-numeric: tabular-nums; }
+.lg-timebar { height: 5px; margin: 12px 0 18px; background: #334a85; border-radius: 3px; overflow: hidden; }
+.lg-timebar i { display: block; width: 100%; height: 100%; background: #7ed63a; transition: width .25s linear; }
+.lg-card.low-time .lg-timebar i { background: #ef4444; }
+.lg-card.low-time #lg-time { color: #fca5a5; }
+.lg-logo-box { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 6 / 5; padding: 9%; border-radius: 24px; border: 2px solid #2b4a8a; background: #0d193d; }
+.lg-logo-box img { display: block; max-width: 100%; height: 100%; object-fit: contain; transition: clip-path .5s; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }
+.lg-warning { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 92%; padding: 14px 22px; border-radius: 14px; border: 2px solid #fbbf24; background: #101b40; color: #fde68a; font-weight: 900; font-size: 1.15rem; animation: lg-blink .5s ease-in-out 4; }
+@keyframes lg-blink { 50% { opacity: .15; } }
+#lg-search { margin-top: 18px; }
+#lg-input { width: 100%; box-sizing: border-box; padding: 16px; border-radius: 16px; border: 2px solid #86efac; background: #0d193d; color: #fffbeb; font: 600 17px 'Outfit', sans-serif; }
+#lg-input:disabled { opacity: .6; }
+.lg-list { margin-top: 8px; max-height: 234px; overflow-y: auto; border-radius: 16px; border: 1px solid #2b4a8a; background: #172350; text-align: left; }
+.lg-item { display: block; width: 100%; padding: 14px 18px; border: 0; background: transparent; color: #fffbeb; font: 500 1rem 'Outfit', sans-serif; text-align: left; cursor: pointer; }
+.lg-item b { color: #86efac; }
+.lg-item.active, .lg-item:hover { background: #263a76; }
+.lg-empty { padding: 14px 18px; color: var(--text-muted); }
+.lg-result { padding-top: 20px; }
+.lg-result h3 { margin: 0 0 4px; color: #86efac; font-size: 2rem; font-weight: 900; }
+.lg-result.lost h3 { color: #fbbf24; }
+.lg-result p { margin: 0; color: #fffbeb; font-size: 1.15rem; font-weight: 800; }
+.lg-result p strong { color: #86efac; font-size: 1.6rem; }
+.lg-result #lg-answer { margin-top: 14px; padding: 15px; border-radius: 16px; border: 1px dashed #4f9c74; font-size: 1.3rem; letter-spacing: 1px; }
+.lg-result #lg-answer.hidden { display: none; }
+.lg-result #lg-note { margin-top: 10px; color: var(--text-muted); font-size: .82rem; font-weight: 400; }
+#lg-note:empty { display: none; }
+.lg-result .btn-primary { width: 100%; margin-top: 14px; }
+#game-logomotif .lg-table { margin-top: 18px; text-align: left; }
+.lg-table th:last-child, .lg-table td:last-child { text-align: right; }
+.lg-table td { overflow-wrap: anywhere; }
+.lg-rank { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #2d4a8c; color: #fff; font-size: .85rem; font-weight: 800; }
+.lg-table .rank-1 .lg-rank { background: #c27c0e; }
+.lg-dialog { width: min(92vw, 440px); max-height: 86vh; margin: auto; padding: 24px 20px; overflow-y: auto; border-radius: 20px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); color: #e5edff; text-align: left; }
+.lg-dialog::backdrop { background: rgba(4, 10, 28, .78); }
+.lg-dialog:focus { outline: none; }
+.lg-dialog h3 { margin: 0 40px 16px; text-align: center; color: #fffbeb; font-size: 1.35rem; }
+.lg-dialog h4 { margin: 18px 0 8px; color: #86efac; font-size: 1.05rem; }
+.lg-dialog p { margin: 0 0 12px; line-height: 1.55; font-size: .93rem; }
+.lg-dialog ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.lg-dialog li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(79, 111, 174, .25); font-size: .93rem; }
+.lg-dialog li b { color: #a7f3b4; }
+.lg-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #b9c6e4; background: transparent; color: #fff; cursor: pointer; }
+#game-logomotif .lg-info:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+@media (max-width: 600px) { #game-logomotif { padding: 20px 8px; } }
+@media (prefers-reduced-motion: reduce) { .lg-warning { animation: none; } }
