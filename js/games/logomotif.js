@@ -37,7 +37,10 @@ async function fetchLogomotifClubs() {
     const res = await fetch("./query1.json", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
-    names = (data?.results?.bindings || []).map(b => b?.clubLabel?.value || "");
+    // Ülke bilgisi olmayan kayıtlar futbolcu isimleri; adında "FC" geçen kulüp hariç alınmaz.
+    names = (data?.results?.bindings || [])
+      .filter(b => b?.countryLabel?.value || /\bFC\b/.test(b?.clubLabel?.value || ""))
+      .map(b => b?.clubLabel?.value || "");
     lmClubsLoaded = true;
   } catch (e) {
     console.error("query1.json okuma hatası:", e);
@@ -47,7 +50,7 @@ async function fetchLogomotifClubs() {
   names.forEach(name => {
     const key = lmFold(name);
     // Milli takımlar, sezon sayfaları ve adı olmayan kayıtlar (Q123…) listeye alınmaz
-    if (/milli futbol takimi|sezonu$|^q\d+$/.test(key)) return;
+    if (/milli futbol takimi|sezonu$|^q\d+$| vs /.test(key)) return;
     if (key && !seen.has(key)) seen.set(key, name.trim());
   });
   // Cevap, listedeki normal yazımıyla görünsün
