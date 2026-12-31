@@ -30,7 +30,7 @@
 .lg-empty { padding: 14px 18px; color: var(--text-muted); }
 .lg-result { padding-top: 20px; }
 .lg-result h3 { margin: 0 0 4px; color: #86efac; font-size: 2rem; font-weight: 900; }
-.lg-result.lost h3 { color: #fbbf24; }
+.lg-result.lost h3 { color: #f87171; }
 .lg-result p { margin: 0; color: #fffbeb; font-size: 1.15rem; font-weight: 800; }
 .lg-result p strong { color: #86efac; font-size: 1.6rem; }
 .lg-result #lg-answer { margin-top: 14px; padding: 15px; border-radius: 16px; border: 1px dashed #4f9c74; font-size: 1.3rem; letter-spacing: 1px; }
