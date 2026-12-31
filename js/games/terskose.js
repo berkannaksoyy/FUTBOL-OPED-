@@ -119,7 +119,7 @@ function shootTersKose(direction) {
     round.results.push(isGoal ? "goal" : "save");
     if (isGoal) round.score += TK_POINTS_PER_GOAL;
     const banner = tkEl("tk-banner-text");
-    banner.textContent = isGoal ? "GOL !" : "KURTARDI!";
+    banner.textContent = isGoal ? "GOOOOL !" : "KAÇTI!";
     banner.className = `tk-banner-text ${isGoal ? "goal" : "save"} show`;
     renderTersKose();
   }, 460);
