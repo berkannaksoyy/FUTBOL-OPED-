@@ -257,7 +257,7 @@ function renderWordleKeyboard() {
   kb.classList.toggle("hidden", wordleRound.over);
   kb.innerHTML = WORDLE_KEYBOARD_ROWS.map(row => `<div class="hs-key-row">${row.map(key => {
     const cls = key === "DEL" ? "del" : key === "ENTER" ? "send" : keyStates[key] || "";
-    const label = key === "DEL" ? "⌫ Sil" : key === "ENTER" ? "Gönder" : key;
+    const label = key === "DEL" ? `<svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h19v18H10L2 12zM15 8l8 8M23 8l-8 8"/></svg>Sil` : key === "ENTER" ? "Gönder" : key;
     return `<button type="button" class="hs-key ${cls}" onclick="handleWordleKey('${key}')">${label}</button>`;
   }).join("")}</div>`).join("");
 }
