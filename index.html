@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/harfspace.css?v=2">
 <link rel="stylesheet" href="css/enler.css">
 <link rel="stylesheet" href="css/terskose.css">
+<link rel="stylesheet" href="css/logomotif.css">
 
 
 </head>
@@ -970,62 +971,63 @@
 
 <!-- OYUN 11: LOGOMOTİF -->
 <section id="game-logomotif" class="game-panel hidden">
-  <div class="panel-header">
-    <div>
-      <h2>🛡️ LOGOMOTİF</h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">Logoları nerde görsem tanırım diyenler buraya !</p>
+  <div class="lg-wrap">
+    <div class="lg-head">
+      <h2>LOGOMOTİF</h2>
+      <button type="button" class="lg-info" onclick="openLogomotifHelp()" aria-label="Nasıl oynanır">i</button>
     </div>
-  </div>
+    <p class="lg-sub">Logoları nerde görsem tanırım diyenler buraya !</p>
 
-  <div id="lm-username-step" class="closest-box">
-    <div class="closest-question-title">Kullanıcı adınızı yazınız</div>
-    <div class="guess-controls">
-      <input type="text" id="lm-username-input" placeholder="Kullanıcı adınız..." autocomplete="off" />
-      <button class="btn-primary" onclick="startLogomotifGame()">Oyuna Başla</button>
-    </div>
-    <div id="lm-username-error" class="error-msg"></div>
-  </div>
-
-  <div id="lm-play-step" class="closest-box hidden">
-    <div class="match-meta">
-      <span>OYUNCU: <strong id="lm-active-user"></strong></span>
-    </div>
-
-    <div class="lm-stage-wrap">
-      <div id="lm-status-banner" class="lm-status-banner hidden"></div>
-      <div class="lm-logo-box">
-        <img id="lm-logo-img" src="assets/logo1.PNG" alt="Tahmin edilecek kulüp logosu" />
+    <div class="lg-card" id="lg-card">
+      <div class="lg-stats">
+        <div id="lg-balls" role="img"></div>
+        <div><strong id="lg-time">180</strong></div>
       </div>
-      <div id="lm-remaining-label" class="lm-remaining-label">Kalan Tahmin: <strong id="lm-attempts-left">5</strong></div>
+      <div class="lg-timebar"><i id="lg-timefill"></i></div>
+      <div class="lg-logo-box">
+        <img id="lg-logo" src="assets/logo1.PNG" alt="Tahmin edilecek kulüp logosu" draggable="false" style="clip-path: circle(7% at 50% 50%)" />
+        <div id="lg-warning" class="lg-warning hidden" role="alert">BUNU DENEDİNİZ !</div>
+      </div>
+      <div id="lg-search">
+        <input type="text" id="lg-input" placeholder="Buraya yazınız…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Takım adı" />
+        <div id="lg-list" class="lg-list hidden" role="listbox"></div>
+      </div>
+      <div id="lg-result" class="lg-result hidden" aria-live="polite">
+        <h3 id="lg-result-title"></h3>
+        <p id="lg-result-text"></p>
+        <p id="lg-answer"></p>
+        <p id="lg-note"></p>
+        <button type="button" class="btn-primary" onclick="replayLogomotif()">Tekrar Oyna</button>
+      </div>
     </div>
 
-    <div class="lm-autocomplete-wrap">
-      <input type="text" id="lm-search-input" placeholder="Tahmininizi yazınız" autocomplete="off" />
-      <div id="lm-dropdown" class="lm-dropdown hidden"></div>
-    </div>
-
-    <div id="lm-finished-actions" class="hidden" style="margin-top: 20px; text-align: center;">
-      <button class="btn-primary" onclick="resetLogomotifForNewPlayer()">Yeni Oyuncu / Tekrar Oyna</button>
-    </div>
-  </div>
-
-  <div class="leaderboard-card">
-    <div class="leaderboard-title">
-      <span>Liderlik Sıralaması</span>
-    </div>
-    <div style="overflow-x:auto;">
+    <div class="leaderboard-card lg-table">
+      <div class="leaderboard-title">Puan Tablosu</div>
       <table class="leaderboard-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Kullanıcı Adı</th>
-            <th>Puan</th>
-          </tr>
-        </thead>
+        <thead><tr><th></th><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
         <tbody id="lm-leaderboard-body"></tbody>
       </table>
     </div>
   </div>
+
+  <dialog id="lg-help" class="lg-dialog" aria-labelledby="lg-help-title">
+    <button type="button" class="lg-close" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
+    <h3 id="lg-help-title">Nasıl oynanır ?</h3>
+    <p>LOGOMOTİF, futbol kulüplerinin logolarını küçük ipuçlarından yola çıkarak tahmin etmeye çalıştığınız eğlenceli bir bilgi ve dikkat oyunudur.</p>
+    <p>Ekranda gördüğünüz daire şeklindeki küçük kesitin hangi takımın logosuna ait olduğunu bulmaya çalışın.</p>
+    <p>Arama kutusuna takımın adını yazmaya başlayın ve açılan listeden doğru takımı seçin.</p>
+    <p>Doğru cevabı bulmak için toplam 5 tahmin hakkınız vardır. Yanlış tahmin yaptığınızda haklarınızdan biri eksilir ve logonun daha geniş bir kısmı görünür hâle gelir.</p>
+    <p>Oyuna 100 puan ile başlarsınız. Yaptığınız her yanlış tahmin puanınızdan düşer. Logoyu ne kadar az ipucuyla ve hızlı bilirseniz o kadar yüksek puan kazanırsınız.</p>
+    <p>Puan tablosuna yalnızca ilk oyununuzun puanı işlenir. Puanlar eşitse daha hızlı bilen üstte yer alır.</p>
+    <h4>Puanlama Sistemi</h4>
+    <ul>
+      <li>1. Tahmin <b>100 Puan</b></li>
+      <li>2. Tahmin <b>90 Puan</b></li>
+      <li>3. Tahmin <b>80 Puan</b></li>
+      <li>4. Tahmin <b>70 Puan</b></li>
+      <li>5. Tahmin <b>50 Puan</b></li>
+    </ul>
+  </dialog>
 </section>
 
 <!-- OYUN 12: İKİLEM -->
@@ -1160,7 +1162,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/wordle.js?v=3"></script>
 <script defer src="js/games/enler.js?v=3"></script>
 <script defer src="js/games/terskose.js?v=3"></script>
-<script defer src="js/games/logomotif.js"></script>
+<script defer src="js/games/logomotif.js?v=3"></script>
 <script defer src="js/games/ikilem.js"></script>
 
   
