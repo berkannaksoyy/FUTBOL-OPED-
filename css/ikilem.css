@@ -54,3 +54,4 @@
 .ik-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #b9c6e4; background: transparent; color: #fff; cursor: pointer; }
 #game-ikilem button:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
 @media (max-width: 600px) { #game-ikilem { padding: 20px 8px; } }
+#ik-feedback { display: none; }
