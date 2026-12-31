@@ -6,7 +6,6 @@ const ENLER_TOPIC = "2000 sonrası Türkiyede oynamış oyunculardan en kısa ta
 
 const ENLER_MODE = "shortest";
 
-const ENLER_STORAGE_KEY = "backoyun_enler_leaderboard_v2";
 
 const ENLER_JSON_URL = "query.json";
 
@@ -14,17 +13,17 @@ const ENLER_JSON_URL = "query.json";
 
 const ENLER_SLOTS = [
 
-{ id: "st", label: "ST", group: "FWD", top: 15.2, left: 50.0 },
+{ id: "st", label: "ST", group: "FWD", top: 13, left: 50 },
 
-{ id: "ml", label: "OS/SLA", group: "MID_WING", top: 37.2, left: 22.4 },
+{ id: "ml", label: "OS/SLA", group: "MID_WING", top: 34, left: 17 },
 
-{ id: "mr", label: "OS/SĞA", group: "MID_WING", top: 37.2, left: 77.6 },
+{ id: "mr", label: "OS/SĞA", group: "MID_WING", top: 34, left: 83 },
 
-{ id: "dl", label: "STP/SLB", group: "DEF_BACK", top: 65.8, left: 31.2 },
+{ id: "dl", label: "STP/SLB", group: "DEF_BACK", top: 63, left: 31 },
 
-{ id: "dr", label: "STP/SĞB", group: "DEF_BACK", top: 65.8, left: 68.8 },
+{ id: "dr", label: "STP/SĞB", group: "DEF_BACK", top: 63, left: 69 },
 
-{ id: "gk", label: "GK", group: "GK", top: 91.5, left: 50.0 }
+{ id: "gk", label: "GK", group: "GK", top: 87, left: 50 }
 
 ];
 
@@ -282,19 +281,12 @@ let enlerQueryCount = 0;
 
 
 
-let enlerActiveUser = "";
 
-let enlerSelectedSlotId = "st";
 
-let enlerSquad = {};
 
-let enlerDraftName = "";
 
-let enlerLeaderboardCache = [];
 
-let enlerSubmitted = false;
 
-let enlerChecking = false;
 
 
 
@@ -822,913 +814,330 @@ reason: positionOk
 
 
 
-function sortEnlerEntries(list) {
+// ---------- Tur durumu ----------
+const ENLER_DURATION_MS = 180 * 1000;
+let enlerRound = null;
+let enlerTimerId = null;
+let enlerWarningId = null;
+let enlerBadId = null;
+let enlerLeaderboardCache = [];
+let enlerSaving = false;
 
-return [...list].sort((a, b) => {
+const feEl = id => document.getElementById(id);
+const enlerOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
+const enlerPendingKey = userId => `enler_pending_${ENLER_TOPIC}_${userId}`;
 
-if (a.totalCm !== b.totalCm) return a.totalCm - b.totalCm;
+function newEnlerRound() {
+  return { owner: enlerOwner(), squad: {}, slot: "st", bad: null, deadline: null, timeLeft: ENLER_DURATION_MS, over: false, completed: false, checking: false };
+}
 
-return b.timestamp - a.timestamp;
+function initEnlerGame() {
+  if (!enlerRound || enlerRound.owner !== enlerOwner() || enlerRound.over) {
+    stopEnlerTimer();
+    enlerRound = newEnlerRound();
+    feEl("fe-input").value = "";
+    feEl("fe-note").textContent = "";
+  }
+  feEl("fe-warning").classList.add("hidden");
+  renderEnler();
+  if (enlerRound.deadline) startEnlerTimer();
+  loadQueryJsonDatabase();
+  loadEnlerLeaderboard();
+  openEnlerHelp();
+}
 
+function replayEnler() {
+  stopEnlerTimer();
+  enlerRound = newEnlerRound();
+  feEl("fe-input").value = "";
+  feEl("fe-note").textContent = "";
+  beginEnlerClock();
+  renderEnler();
+}
+
+// ---------- Pencereler ----------
+function openEnlerHelp() {
+  const dialog = feEl("fe-help");
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+function openEnlerDetails() {
+  feEl("fe-details").showModal();
+  loadEnlerLeaderboard();
+}
+// Süre, "Nasıl Oynanır" ilk kez kapatıldığında başlar.
+feEl("fe-help").addEventListener("close", () => {
+  if (enlerRound && !enlerRound.over && !enlerRound.deadline) {
+    beginEnlerClock();
+    renderEnler();
+  }
 });
 
+// ---------- Süre ----------
+function beginEnlerClock() {
+  enlerRound.deadline = Date.now() + ENLER_DURATION_MS;
+  startEnlerTimer();
+}
+function startEnlerTimer() {
+  stopEnlerTimer();
+  if (enlerRound.over) return;
+  enlerTimerId = setInterval(tickEnlerTimer, 250);
+  tickEnlerTimer();
+}
+function stopEnlerTimer() {
+  clearInterval(enlerTimerId);
+  enlerTimerId = null;
+}
+function tickEnlerTimer() {
+  if (!enlerRound || enlerRound.owner !== enlerOwner()) return stopEnlerTimer();
+  enlerRound.timeLeft = Math.max(0, enlerRound.deadline - Date.now());
+  renderEnlerTime();
+  if (enlerRound.timeLeft === 0 && !enlerRound.over) {
+    // Kadro tamamlanmadı: hiçbir kayıt gönderilmez.
+    stopEnlerTimer();
+    enlerRound.over = true;
+    enlerRound.bad = null;
+    feEl("fe-warning").classList.add("hidden");
+    renderEnler();
+    showEnlerResult();
+  }
+}
+function renderEnlerTime() {
+  const seconds = Math.ceil(enlerRound.timeLeft / 1000);
+  feEl("fe-time").textContent = seconds;
+  feEl("fe-timefill").style.width = `${(enlerRound.timeLeft / ENLER_DURATION_MS) * 100}%`;
+  feEl("fe-card").classList.toggle("low-time", seconds <= 30);
 }
 
-
-
-function readLocalEnlerLeaderboard() {
-
-try {
-
-const raw = localStorage.getItem(ENLER_STORAGE_KEY);
-
-const parsed = raw ? JSON.parse(raw) : [];
-
-return Array.isArray(parsed) ? parsed : [];
-
-} catch (e) {
-
-return [];
-
+// ---------- Oyun ----------
+function enlerTotal() {
+  return Object.values(enlerRound.squad).reduce((sum, p) => sum + p.height, 0);
 }
 
+function selectEnlerSlot(id) {
+  if (!enlerRound || enlerRound.over || !enlerRound.deadline || enlerRound.squad[id]) return;
+  enlerRound.slot = id;
+  renderEnler();
+  feEl("fe-input").focus({ preventScroll: true });
 }
 
+async function submitEnlerGuess() {
+  const round = enlerRound;
+  if (!round || round.over || round.checking || !round.deadline) return;
+  const input = feEl("fe-input");
+  const rawName = input.value.trim();
+  const slot = ENLER_SLOTS.find(s => s.id === round.slot);
+  if (!rawName || !slot) return;
 
+  round.checking = true;
+  let result;
+  try {
+    result = await verifyPlayerLocalOnly(rawName, slot);
+  } finally {
+    round.checking = false;
+  }
+  if (round !== enlerRound || round.over || Date.now() >= round.deadline) return;
 
-function writeLocalEnlerLeaderboard(list) {
+  input.value = "";
+  const duplicate = Object.values(round.squad).some(p => normalizeText(p.name) === normalizeText(result.name));
+  if (!result.ok || duplicate) return showEnlerMistake(slot.id);
 
-localStorage.setItem(ENLER_STORAGE_KEY, JSON.stringify(list));
-
+  round.squad[slot.id] = { name: result.name, height: Number(result.height) };
+  round.bad = null;
+  const next = ENLER_SLOTS.find(s => !round.squad[s.id]);
+  round.slot = next ? next.id : null;
+  if (!next) return completeEnlerSquad();
+  renderEnler();
 }
 
-
-
-async function fetchEnlerLeaderboard() {
-
-const localList = readLocalEnlerLeaderboard();
-
-if (!isCloudEnabled()) {
-
-enlerLeaderboardCache = sortEnlerEntries(localList);
-
-return enlerLeaderboardCache;
-
+function showEnlerMistake(slotId) {
+  clearTimeout(enlerWarningId);
+  clearTimeout(enlerBadId);
+  const warning = feEl("fe-warning");
+  warning.classList.remove("hidden");
+  enlerRound.bad = slotId;
+  renderEnler();
+  enlerWarningId = setTimeout(() => warning.classList.add("hidden"), 1500);
+  enlerBadId = setTimeout(() => { enlerRound.bad = null; renderEnler(); }, 1500);
 }
 
+async function completeEnlerSquad() {
+  stopEnlerTimer();
+  enlerRound.timeLeft = Math.max(0, enlerRound.deadline - Date.now());
+  enlerRound.over = true;
+  enlerRound.completed = true;
+  renderEnler();
+  showEnlerResult();
 
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.enlerTable}?select=*&order=total_cm.asc,created_at.desc`;
-
-const res = await fetch(endpoint, {
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
-
+  if (guestMode) {
+    feEl("fe-note").textContent = "Misafir skorları tabloya kaydedilmez.";
+    return;
+  }
+  const key = enlerPendingKey(currentPlayer.id);
+  const entry = {
+    username: currentPlayer.username,
+    total_cm: enlerTotal(),
+    topic: ENLER_TOPIC,
+    squad: ENLER_SLOTS.map(s => ({ slot: s.label, ...enlerRound.squad[s.id] }))
+  };
+  try {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(entry));
+  } catch (_) { /* depolama kapalı */ }
+  const status = await saveEnlerScore(entry);
+  if (status === "exists") feEl("fe-note").textContent = "Puan tablosunda ilk tamamladığın kadro geçerli.";
+  if (status === "error") feEl("fe-note").textContent = "Skorun şu an kaydedilemedi. Oyuna tekrar girdiğinde yeniden denenecek.";
+  loadEnlerLeaderboard();
 }
 
-});
+// ---------- Ekran ----------
+function renderEnler() {
+  const { squad, slot, bad, over, deadline } = enlerRound;
+  feEl("fe-slots").innerHTML = ENLER_SLOTS.map(s => {
+    const player = squad[s.id];
+    let cls = "fe-slot";
+    if (player) cls += " full";
+    else if (bad === s.id) cls += " bad";
+    else if (slot === s.id && !over) cls += " active";
+    const inner = player
+      ? `<span class="fe-name">${player.name.split(/\s+/).map(escapeHtml).join("<br>")}</span><span class="fe-cm">${player.height} cm</span>`
+      : `<span class="fe-plus">+</span><span class="fe-pos">${s.label}</span>`;
+    return `<button type="button" class="${cls}" style="top:${s.top}%;left:${s.left}%" onclick="selectEnlerSlot('${s.id}')">${inner}</button>`;
+  }).join("");
+  fitEnlerNames();
 
-if (!res.ok) throw new Error("Enler read failed");
+  feEl("fe-total").textContent = `${enlerTotal()} cm`;
+  renderEnlerTime();
 
-const rows = await res.json();
-
-const localByKey = new Map(
-
-localList.map(item => [`${normalizeText(item.username)}|${item.totalCm}`, item.squad])
-
-);
-
-
-
-const normalized = rows.map(r => {
-
-let squadData = null;
-
-if (Array.isArray(r.squad)) squadData = r.squad;
-
-else if (typeof r.squad === "string") {
-
-try { squadData = JSON.parse(r.squad); } catch (e) { squadData = null; }
-
+  const current = ENLER_SLOTS.find(s => s.id === slot);
+  const input = feEl("fe-input");
+  input.placeholder = current ? `${current.label} için oyuncu adı yazınız` : "";
+  input.disabled = over || !deadline;
+  feEl("fe-entry").classList.toggle("hidden", over);
+  feEl("fe-result").classList.toggle("hidden", !over);
 }
 
-if (!squadData) {
+// Uzun isimler çemberin dışına taşmasın diye yazı küçültülür.
+function fitEnlerNames() {
+  document.querySelectorAll("#fe-slots .fe-slot.full").forEach(circle => {
+    const name = circle.querySelector(".fe-name");
+    const size = circle.clientWidth;
+    if (!size) return;
+    let font = size * 0.155;
+    name.style.fontSize = `${font}px`;
+    while (font > 6 && (name.offsetWidth > size * 0.78 || name.offsetHeight > size * 0.52)) {
+      font -= 0.5;
+      name.style.fontSize = `${font}px`;
+    }
+  });
+}
+window.addEventListener("resize", () => { if (enlerRound) fitEnlerNames(); });
 
-squadData = localByKey.get(`${normalizeText(r.username)}|${Number(r.total_cm)}`) || null;
-
+function showEnlerResult() {
+  const done = enlerRound.completed;
+  feEl("fe-result").classList.toggle("lost", !done);
+  feEl("fe-result-title").textContent = done ? "KADRO TAMAMLANDI!" : "SÜRE BİTTİ !";
+  if (done) feEl("fe-result-text").innerHTML = `TOPLAM BOY : <strong>${enlerTotal()} cm</strong>`;
+  else feEl("fe-result-text").textContent = "PUAN ALAMADINIZ.";
+  if (!feEl("game-enler").classList.contains("hidden")) feEl("fe-result").scrollIntoView({ block: "nearest" });
 }
 
-return {
-
-id: r.id,
-
-username: r.username,
-
-totalCm: Number(r.total_cm),
-
-squad: squadData,
-
-timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
-
-};
-
-});
-
-enlerLeaderboardCache = sortEnlerEntries(normalized);
-
-writeLocalEnlerLeaderboard(enlerLeaderboardCache);
-
-return enlerLeaderboardCache;
-
-} catch (e) {
-
-enlerLeaderboardCache = sortEnlerEntries(localList);
-
-return enlerLeaderboardCache;
-
+// ---------- Puan tablosu (Supabase) ----------
+function enlerEndpoint() {
+  return `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.enlerTable}`;
 }
 
+async function saveEnlerScore(entry) {
+  if (enlerSaving || guestMode || !currentPlayer || !isCloudEnabled()) return "skipped";
+  const key = enlerPendingKey(currentPlayer.id);
+  enlerSaving = true;
+  try {
+    const res = await fetch(enlerEndpoint(), {
+      method: "POST",
+      headers: {
+        apikey: CLOUD_CONFIG.anonKey,
+        Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(entry)
+    });
+    // 409: bu kullanıcının skoru zaten kayıtlı
+    if (!res.ok && res.status !== 409) throw new Error(res.status);
+    try { localStorage.removeItem(key); } catch (_) { /* depolama kapalı */ }
+    return res.ok ? "saved" : "exists";
+  } catch (e) {
+    console.error("FUTBOLUN ENLERİ skoru kaydedilemedi:", e);
+    return "error";
+  } finally {
+    enlerSaving = false;
+  }
 }
 
-
-
-async function persistEnlerEntry(entry) {
-  if (guestMode) return;
-
-const updatedLocal = sortEnlerEntries([...readLocalEnlerLeaderboard(), entry]);
-
-writeLocalEnlerLeaderboard(updatedLocal);
-
-enlerLeaderboardCache = updatedLocal;
-
-
-
-if (!isCloudEnabled()) return;
-
-
-
-try {
-
-const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.enlerTable}`;
-
-let res = await fetch(endpoint, {
-
-method: "POST",
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-
-"Content-Type": "application/json",
-
-"Prefer": "return=representation"
-
-},
-
-body: JSON.stringify({
-
-username: entry.username,
-
-total_cm: entry.totalCm,
-
-topic: ENLER_TOPIC,
-
-squad: entry.squad
-
-})
-
-});
-
-
-
-if (!res.ok) {
-
-res = await fetch(endpoint, {
-
-method: "POST",
-
-headers: {
-
-"apikey": CLOUD_CONFIG.anonKey,
-
-"Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-
-"Content-Type": "application/json",
-
-"Prefer": "return=representation"
-
-},
-
-body: JSON.stringify({
-
-username: entry.username,
-
-total_cm: entry.totalCm,
-
-topic: ENLER_TOPIC
-
-})
-
-});
-
+// Liste en kısadan uzuna sıralı gelir. İlk 3: 100/90/80, sonrakiler 3. sıraya farkına göre.
+function enlerPoints(rows) {
+  return rows.map((row, i) => {
+    if (i < 3) return { ...row, points: [100, 90, 80][i] };
+    const diff = row.totalCm - rows[2].totalCm;
+    return { ...row, points: diff <= 10 ? 70 : diff <= 20 ? 60 : diff <= 30 ? 50 : 0 };
+  });
 }
 
-
-
-if (!res.ok) return;
-
-await fetchEnlerLeaderboard();
-
-renderEnlerLeaderboard();
-
-} catch (e) {}
-
+async function loadEnlerLeaderboard() {
+  if (!guestMode && currentPlayer) {
+    let pending = null;
+    try { pending = JSON.parse(localStorage.getItem(enlerPendingKey(currentPlayer.id))); } catch (_) {}
+    if (pending) await saveEnlerScore(pending);
+  }
+  try {
+    const res = await fetch(`${enlerEndpoint()}?select=username,total_cm,squad&order=total_cm.asc,created_at.asc`, {
+      headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    enlerLeaderboardCache = enlerPoints(rows.map(r => ({ username: r.username, totalCm: Number(r.total_cm), squad: r.squad })));
+    renderEnlerLeaderboard("Henüz skor yok. İlk kadroyu sen kur!");
+  } catch (e) {
+    enlerLeaderboardCache = [];
+    renderEnlerLeaderboard("Puan tablosu yüklenemedi.");
+  }
 }
 
-
-
-async function initEnlerGame() {
-
-await Promise.all([loadQueryJsonDatabase(), fetchEnlerLeaderboard()]);
-
-renderEnlerLeaderboard();
-
-
-
-if (!enlerActiveUser) {
-
-document.getElementById("enler-username-step").classList.remove("hidden");
-
-document.getElementById("enler-play-step").classList.add("hidden");
-
-document.getElementById("enler-total-cm").textContent = "0";
-
+function renderEnlerLeaderboard(emptyText) {
+  const rank = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
+  const empty = cols => `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-muted)">${emptyText}</td></tr>`;
+  const rows = enlerLeaderboardCache;
+  // Kadrolar, oyuncu kendi turunu tamamlayınca açılır.
+  const canSee = Boolean(enlerRound && enlerRound.completed);
+  feEl("enler-leaderboard-body").innerHTML = rows.length ? rows.map((r, i) =>
+    `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)} ${escapeHtml(r.username)}</td><td>${r.points}</td></tr>`
+  ).join("") : empty(2);
+  feEl("fe-details-body").innerHTML = rows.length ? rows.map((r, i) => {
+    const name = canSee
+      ? `<button type="button" class="enler-user-link" onclick="openEnlerSquadModal(${i})">${escapeHtml(r.username)}</button>`
+      : escapeHtml(r.username);
+    return `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)} ${name}</td><td>${r.totalCm} cm</td><td>${r.points}</td></tr>`;
+  }).join("") : empty(3);
 }
-
-}
-
-
-
-function startEnlerGame() {
-
-const input = document.getElementById("enler-username-input");
-
-const errEl = document.getElementById("enler-username-error");
-
-const username = input.value.trim();
-
-
-
-if (!username) {
-
-errEl.textContent = "Lütfen bir kullanıcı adı yaz.";
-
-return;
-
-}
-
-
-
-errEl.textContent = "";
-
-enlerActiveUser = username;
-
-enlerSquad = {};
-
-enlerSelectedSlotId = "st";
-
-enlerDraftName = "";
-
-enlerSubmitted = false;
-
-enlerChecking = false;
-
-
-
-document.getElementById("enler-username-step").classList.add("hidden");
-
-document.getElementById("enler-play-step").classList.remove("hidden");
-
-document.getElementById("enler-active-user").textContent = enlerActiveUser;
-
-document.getElementById("enler-topic-text").textContent = ENLER_TOPIC;
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-document.getElementById("enler-pitch-overlay").classList.add("hidden");
-
-document.getElementById("enler-new-player-btn").disabled = true;
-
-document.getElementById("enler-total-cm").textContent = "0";
-
-
-
-loadQueryJsonDatabase();
-
-renderEnlerCircles();
-
-renderEnlerLeaderboard();
-
-focusEnlerSlot("st");
-
-}
-
-
-
-function focusEnlerSlot(slotId) {
-
-if (enlerSubmitted) return;
-
-const entry = enlerSquad[slotId];
-
-if (entry && entry.valid && entry.locked) return;
-
-
-
-enlerSelectedSlotId = slotId;
-
-enlerDraftName = "";
-
-renderEnlerCircles();
-
-
-
-const ghost = document.getElementById("enler-ghost-input");
-
-ghost.value = "";
-
-ghost.focus();
-
-}
-
-
-
-function renderEnlerCircles() {
-
-const layer = document.getElementById("enler-circles-layer");
-
-layer.innerHTML = ENLER_SLOTS.map(slot => {
-
-const entry = enlerSquad[slot.id];
-
-const isLockedValid = Boolean(entry && entry.valid && entry.locked);
-
-const isActive = enlerSelectedSlotId === slot.id && !enlerSubmitted && !isLockedValid;
-
-let cls = "enler-circle-btn";
-
-if (isActive) cls += " active";
-
-if (entry) {
-
-cls += " filled";
-
-if (isLockedValid) {
-
-cls += " valid";
-
-} else if (entry.invalid) {
-
-cls += " invalid";
-
-}
-
-}
-
-
-
-let nameText = slot.label;
-
-let heightText = "";
-
-
-
-if (isActive && enlerDraftName) {
-
-nameText = enlerDraftName;
-
-} else if (isLockedValid) {
-
-nameText = entry.name;
-
-heightText = entry.height ? `${entry.height} cm` : "";
-
-} else if (entry && entry.invalid) {
-
-nameText = entry.name;
-
-}
-
-
-
-const disabledAttr = (enlerSubmitted || isLockedValid) ? "disabled" : "";
-
-
-
-return `
-
-<button
-
-type="button"
-
-class="${cls}"
-
-style="top:${slot.top}%; left:${slot.left}%;"
-
-${disabledAttr}
-
-onclick="focusEnlerSlot('${slot.id}')"
-
-title="${slot.label}"
-
->
-
-<span class="enler-circle-name">${nameText}</span>
-
-${heightText ? `<span class="enler-circle-height">${heightText}</span>` : ""}
-
-</button>
-
-`;
-
-}).join("");
-
-}
-
-
-
-function updateEnlerTotalScore() {
-
-const totalCm = Object.values(enlerSquad)
-
-.filter(v => v && v.locked && v.valid && v.height)
-
-.reduce((sum, v) => sum + Number(v.height), 0);
-
-document.getElementById("enler-total-cm").textContent = `${totalCm}`;
-
-return totalCm;
-
-}
-
-
-
-async function finalizeEnlerSquadAuto() {
-
-if (enlerSubmitted) return;
-
-const totalCm = updateEnlerTotalScore();
-
-enlerSubmitted = true;
-
-enlerSelectedSlotId = null;
-
-document.getElementById("enler-new-player-btn").disabled = false;
-
-
-
-const squadSummary = ENLER_SLOTS.map(slot => {
-
-const item = enlerSquad[slot.id];
-
-return {
-
-slot: slot.label,
-
-name: item.name,
-
-height: Number(item.height)
-
-};
-
-});
-
-
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-
-
-const overlayEl = document.getElementById("enler-pitch-overlay");
-
-overlayEl.innerHTML = `Kadro Tamamlandı<br>Skor : ${totalCm}`;
-
-overlayEl.classList.remove("hidden");
-
-
-
-renderEnlerCircles();
-
-renderEnlerLeaderboard();
-
-
-
-await persistEnlerEntry({
-
-id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-
-username: enlerActiveUser,
-
-totalCm,
-
-squad: squadSummary,
-
-timestamp: Date.now()
-
-});
-
-renderEnlerLeaderboard();
-
-}
-
-
-
-const enlerGhostInput = document.getElementById("enler-ghost-input");
-
-enlerGhostInput.addEventListener("input", () => {
-
-if (enlerSubmitted || enlerChecking || !enlerSelectedSlotId) return;
-
-const currentEntry = enlerSquad[enlerSelectedSlotId];
-
-if (currentEntry && currentEntry.valid && currentEntry.locked) return;
-
-enlerDraftName = enlerGhostInput.value;
-
-renderEnlerCircles();
-
-});
-
-
-
-enlerGhostInput.addEventListener("keydown", async (e) => {
-
-if (e.key !== "Enter") return;
-
-e.preventDefault();
-
-if (enlerSubmitted || enlerChecking || !enlerSelectedSlotId) return;
-
-
-
-const currentEntry = enlerSquad[enlerSelectedSlotId];
-
-if (currentEntry && currentEntry.valid && currentEntry.locked) return;
-
-
-
-const rawName = enlerGhostInput.value.trim();
-
-if (!rawName) return;
-
-
-
-const slot = ENLER_SLOTS.find(s => s.id === enlerSelectedSlotId);
-
-if (!slot) return;
-
-
-
-const normName = normalizeText(rawName);
-
-const isDuplicate = Object.entries(enlerSquad).some(
-
-([id, item]) => id !== slot.id && item && item.valid && item.locked && normalizeText(item.name) === normName
-
-);
-
-
-
-if (isDuplicate) {
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-enlerGhostInput.value = "";
-
-enlerDraftName = "";
-
-renderEnlerCircles();
-
-return;
-
-}
-
-
-
-enlerChecking = true;
-
-const result = await verifyPlayerLocalOnly(rawName, slot);
-
-enlerChecking = false;
-
-
-
-const isOk = Boolean(result.ok ?? (result.playedInTurkey && result.positionOk));
-
-
-
-if (isOk) {
-
-const dupCanonical = Object.entries(enlerSquad).some(
-
-([id, item]) => id !== slot.id && item && item.valid && item.locked && normalizeText(item.name) === normalizeText(result.name)
-
-);
-
-if (dupCanonical) {
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-enlerGhostInput.value = "";
-
-enlerDraftName = "";
-
-renderEnlerCircles();
-
-return;
-
-}
-
-
-
-enlerSquad[slot.id] = {
-
-rawName,
-
-name: result.name,
-
-height: Number(result.height),
-
-source: result.source || "local",
-
-locked: true,
-
-valid: true,
-
-invalid: false,
-
-reason: result.reason
-
-};
-
-
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-} else {
-
-enlerSquad[slot.id] = {
-
-rawName,
-
-name: rawName,
-
-height: 0,
-
-source: result.source || "none",
-
-locked: false,
-
-valid: false,
-
-invalid: true,
-
-reason: result.reason
-
-};
-
-
-
-if (result.reason) {
-
-document.getElementById("enler-feedback").innerHTML = `<div class="feedback-banner feedback-error">${result.reason}</div>`;
-
-} else {
-
-document.getElementById("enler-feedback").innerHTML = "";
-
-}
-
-}
-
-
-
-enlerGhostInput.value = "";
-
-enlerDraftName = "";
-
-updateEnlerTotalScore();
-
-renderEnlerCircles();
-
-
-
-const allValid = ENLER_SLOTS.every(s => enlerSquad[s.id] && enlerSquad[s.id].valid && enlerSquad[s.id].locked);
-
-if (allValid) {
-
-await finalizeEnlerSquadAuto();
-
-return;
-
-}
-
-
-
-if (isOk) {
-
-const nextUnlocked = ENLER_SLOTS.find(s => !enlerSquad[s.id] || !enlerSquad[s.id].valid);
-
-if (nextUnlocked) {
-
-focusEnlerSlot(nextUnlocked.id);
-
-}
-
-} else {
-
-enlerGhostInput.focus();
-
-}
-
-});
-
-
-
-function resetEnlerForNewPlayer() {
-
-if (!enlerSubmitted) return;
-
-enlerActiveUser = "";
-
-enlerSquad = {};
-
-enlerDraftName = "";
-
-enlerSubmitted = false;
-
-enlerChecking = false;
-
-document.getElementById("enler-username-input").value = "";
-
-document.getElementById("enler-pitch-overlay").classList.add("hidden");
-
-document.getElementById("enler-play-step").classList.add("hidden");
-
-document.getElementById("enler-username-step").classList.remove("hidden");
-
-document.getElementById("enler-total-cm").textContent = "0";
-
-renderEnlerLeaderboard();
-
-document.getElementById("enler-username-input").focus();
-
-}
-
-
 
 function openEnlerSquadModal(index) {
-
-if (!enlerSubmitted) return;
-
-const board = enlerLeaderboardCache.length > 0 ? enlerLeaderboardCache : sortEnlerEntries(readLocalEnlerLeaderboard());
-
-const entry = board[index];
-
-if (!entry) return;
-
-
-
-document.getElementById("enler-modal-title").textContent = `${entry.username} (${entry.totalCm} cm)`;
-
-const bodyEl = document.getElementById("enler-modal-body");
-
-
-
-if (Array.isArray(entry.squad) && entry.squad.length > 0) {
-
-bodyEl.innerHTML = entry.squad.map(item => `
-
-<div class="enler-report-item ok">
-
-<strong>${item.slot}:</strong> ${item.name} (${item.height} cm)
-
-</div>
-
-`).join("");
-
-} else {
-
-bodyEl.innerHTML = `
-
-<div class="enler-report-item" style="grid-column:1 / -1; text-align:center; color:var(--text-muted);">
-
-Bu kayıt için detaylı kadro bilgisi bulunamadı.
-
-</div>
-
-`;
-
+  const entry = enlerLeaderboardCache[index];
+  if (!entry) return;
+  feEl("fe-details").close();
+  feEl("enler-modal-title").textContent = `${entry.username} (${entry.totalCm} cm)`;
+  feEl("enler-modal-body").innerHTML = Array.isArray(entry.squad) && entry.squad.length
+    ? entry.squad.map(p => `<div class="enler-report-item ok"><strong>${escapeHtml(p.slot)}:</strong> ${escapeHtml(p.name)} (${Number(p.height)} cm)</div>`).join("")
+    : `<div class="enler-report-item" style="grid-column:1 / -1; text-align:center;">Kadro bilgisi bulunamadı.</div>`;
+  feEl("enler-squad-modal").classList.remove("hidden");
 }
-
-
-
-document.getElementById("enler-squad-modal").classList.remove("hidden");
-
-}
-
-
-
 function closeEnlerSquadModal(event) {
-
-if (event && event.target && event.target.id !== "enler-squad-modal") return;
-
-document.getElementById("enler-squad-modal").classList.add("hidden");
-
+  if (event && event.target && event.target.id !== "enler-squad-modal") return;
+  feEl("enler-squad-modal").classList.add("hidden");
 }
 
-
-
-function renderEnlerLeaderboard() {
-
-const tbody = document.getElementById("enler-leaderboard-body");
-
-const board = enlerLeaderboardCache.length > 0 ? enlerLeaderboardCache : sortEnlerEntries(readLocalEnlerLeaderboard());
-
-
-
-if (board.length === 0) {
-
-tbody.innerHTML = `
-
-<tr>
-
-<td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">
-
-Henüz kayıt yok. İlk kullanıcı adını yazıp zirveye yerleş!
-
-</td>
-
-</tr>
-
-`;
-
-return;
-
-}
-
-
-
-tbody.innerHTML = board.map((entry, idx) => {
-
-const medal = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-
-const nameCell = enlerSubmitted
-
-? `<button type="button" class="enler-user-link" onclick="openEnlerSquadModal(${idx})" title="Kadroyu gör">${entry.username}</button>`
-
-: `<span>${entry.username}</span>`;
-
-return `
-
-<tr class="${idx === 0 ? 'rank-1' : ''}">
-
-<td>${medal}</td>
-
-<td>${nameCell}</td>
-
-<td>${entry.totalCm}</td>
-
-</tr>
-
-`;
-
-}).join("");
-
-}
-
-
-
-document.getElementById("enler-username-input").addEventListener("keypress", (e) => {
-
-if (e.key === "Enter") {
-
-e.preventDefault();
-
-startEnlerGame();
-
-}
-
+feEl("fe-input").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  submitEnlerGuess();
 });
-
-
 
 // ==========================================
