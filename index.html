@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/quiz.css">
 <link rel="stylesheet" href="css/harfspace.css?v=2">
 <link rel="stylesheet" href="css/enler.css">
+<link rel="stylesheet" href="css/terskose.css">
 
 
 </head>
@@ -904,156 +905,68 @@
 
 
 <!-- OYUN 10: TERS KÖŞE (PENALTI) -->
-
 <section id="game-terskose" class="game-panel hidden">
-
-<div class="panel-header">
-
-<div>
-
-<h2>🧤 TERS KÖŞE</h2>
-
-<p style="color: var(--text-muted); font-size: 0.9rem;">7.32 x 2.44 , top ve sen. Hadi göster kendini !</p>
-
-</div>
-
-<div class="score-pill">Puan: <span id="tk-score">0</span> | Kalan Şut: <span id="tk-shots-left">5</span>/5</div>
-
-</div>
-
-
-
-<div id="tk-username-step" class="closest-box">
-
-<div class="closest-question-title">Kullanıcı Adınızı yazınız</div>
-
-<div class="guess-controls">
-
-<input type="text" id="tk-username-input" placeholder="Kullanıcı adınız..." autocomplete="off" />
-
-<button class="btn-primary" onclick="startTersKoseGame()">Penaltılara Başla</button>
-
-</div>
-
-<div id="tk-username-error" class="error-msg"></div>
-
-</div>
-
-
-
-<div id="tk-play-step" class="closest-box hidden">
-
-<div class="tk-hud">
-
-<div style="font-weight:700; color:var(--text-muted);">
-
-OYUNCU: <strong style="color:#FFFBEB;" id="tk-active-user"></strong>
-
-</div>
-
-<div class="tk-shots-dots" id="tk-shots-dots"></div>
-
-<div style="font-weight:800; color:var(--gold-light);">
-
-Gol: <span id="tk-goals-text">0</span> / 5
-
-</div>
-
-</div>
-
-
-
-<div class="tk-stage" id="tk-stage">
-
-<div class="tk-goal-targets">
-
-<div class="tk-target-zone" data-dir="sol" title="Sol Köşe"></div>
-
-<div class="tk-target-zone" data-dir="orta" title="Orta"></div>
-
-<div class="tk-target-zone" data-dir="sag" title="Sağ Köşe"></div>
-
-</div>
-
-
-
-<img src="assets/kaleci-orta.png" alt="Kaleci" class="tk-keeper" id="tk-keeper" />
-
-<img src="assets/top.png" alt="Top" class="tk-ball" id="tk-ball" />
-
-<img src="assets/oyuncu.png" alt="Oyuncu" class="tk-player" id="tk-player" />
-
-
-
-<div class="tk-banner-overlay">
-
-<div class="tk-banner-text" id="tk-banner-text">GOOOL!</div>
-
-</div>
-
-</div>
-
-
-
-<div class="tk-controls">
-
-<button class="tk-btn-shoot" data-dir="sol">⬅ Sol Köşe</button>
-
-<button class="tk-btn-shoot" data-dir="orta">⬆ Orta</button>
-
-<button class="tk-btn-shoot" data-dir="sag">Sağ Köşe ➡</button>
-
-</div>
-
-
-
-<div id="tk-finished-box" class="hidden" style="margin-top:20px; text-align:center;">
-
-<h3 style="font-size:1.7rem; color:var(--gold-light); margin-bottom:8px;">🏁 Penaltı Serisi Bitti!</h3>
-
-<p style="color:var(--text-muted); margin-bottom:16px;" id="tk-summary"></p>
-
-<button class="btn-primary" onclick="resetTersKoseForNewPlayer()">Tekrar Oyna / Yeni Oyuncu</button>
-
-</div>
-
-</div>
-
-
-
-<div class="leaderboard-card">
-
-<div class="leaderboard-title">Liderlik Tablosu</div>
-
-<div style="overflow-x:auto;">
-
-<table class="leaderboard-table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-
-<th>Kullanıcı Adı</th>
-
-<th>Puan</th>
-
-<th>Gol</th>
-
-</tr>
-
-</thead>
-
-<tbody id="tk-leaderboard-body"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+  <div class="tkn-wrap">
+    <div class="tkn-head">
+      <h2>TERS KÖŞE</h2>
+      <button type="button" class="tkn-info" onclick="openTersKoseHelp()" aria-label="Nasıl oynanır">i</button>
+    </div>
+    <p class="tkn-sub">7.32 x 2.44 , top ve sen. Hadi göster kendini !</p>
+
+    <div class="tkn-card">
+      <div class="tkn-stats">
+        <div><small>ŞUTLAR</small><div id="tk-shots" role="img"></div></div>
+        <div><small>PUAN</small><strong id="tk-score">0</strong></div>
+      </div>
+      <div class="tk-stage" id="tk-stage">
+        <div id="tk-rings" class="hidden">
+          <span class="tk-ring" style="left:33.3%"></span><span class="tk-ring" style="left:50%"></span><span class="tk-ring" style="left:66.7%"></span>
+        </div>
+        <img src="assets/kaleci-orta.png" alt="Kaleci" class="tk-keeper" id="tk-keeper" />
+        <img src="assets/top.png" alt="Top" class="tk-ball" id="tk-ball" />
+        <img src="assets/oyuncu.png" alt="Oyuncu" class="tk-player" id="tk-player" />
+        <div class="tk-banner-overlay"><div class="tk-banner-text" id="tk-banner-text" aria-live="polite"></div></div>
+      </div>
+
+      <div id="tk-controls">
+        <p class="tkn-hint">Köşeni seç ve şutunu at</p>
+        <div class="tkn-arrows">
+          <button type="button" class="tk-arrow" data-dir="sol" aria-label="Sol" disabled><svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-45deg)" aria-hidden="true"><path d="M16 27V6M7 15l9-9 9 9"/></svg></button>
+          <button type="button" class="tk-arrow" data-dir="orta" aria-label="Orta" disabled><svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(0deg)" aria-hidden="true"><path d="M16 27V6M7 15l9-9 9 9"/></svg></button>
+          <button type="button" class="tk-arrow" data-dir="sag" aria-label="Sağ" disabled><svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(45deg)" aria-hidden="true"><path d="M16 27V6M7 15l9-9 9 9"/></svg></button>
+        </div>
+      </div>
+
+      <div id="tk-result" class="tkn-result hidden" aria-live="polite">
+        <h3>SERİ TAMAMLANDI!</h3>
+        <p>TOPLAM PUAN : <strong id="tk-total">0</strong></p>
+        <p class="tkn-note" id="tk-note"></p>
+        <button type="button" class="tkn-secondary" onclick="replayTersKose()">Tekrar Oyna</button>
+      </div>
+    </div>
+
+    <div class="leaderboard-card tkn-table">
+      <div class="leaderboard-title">PUAN TABLOSU</div>
+      <table class="leaderboard-table">
+        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+        <tbody id="tk-leaderboard-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <dialog id="tk-help" class="tkn-dialog" aria-labelledby="tk-help-title">
+    <button type="button" class="tkn-close" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
+    <h3 id="tk-help-title">Nasıl oynanır ?</h3>
+    <p>Ters Köşe, kaleciyi yanıltıp en yüksek puana ulaşmaya çalıştığın heyecan dolu bir penaltı oyunudur!</p>
+    <p>Oyunda toplam 5 penaltı atışı hakkın bulunur. Kalan haklarını üst kısımdaki Şutlar bölümünden takip edebilirsin.</p>
+    <p>Kaleciyi ters köşeye yatırmak için alt kısımdaki yön butonlarını (Sol, Orta veya Sağ) kullanarak şutunu çek.</p>
+    <h4>Puanlama Sistemi</h4>
+    <p>Ağlarla buluşan her gol 100 puan kazandırır. 5 penaltının tamamını gole çevirerek maksimum 500 puana ulaşabilirsin.</p>
+    <p>Puan tablosuna yalnızca ilk oyununun puanı işlenir. Sonraki oyunlar antrenman sayılır.</p>
+  </dialog>
 </section>
+
+
 
 <!-- OYUN 11: LOGOMOTİF -->
 <section id="game-logomotif" class="game-panel hidden">
@@ -1246,7 +1159,7 @@ onclick="startIkilemGame()">Başla</button>
 <script defer src="js/games/quiz.js?v=2"></script>
 <script defer src="js/games/wordle.js?v=3"></script>
 <script defer src="js/games/enler.js?v=3"></script>
-<script defer src="js/games/terskose.js"></script>
+<script defer src="js/games/terskose.js?v=3"></script>
 <script defer src="js/games/logomotif.js"></script>
 <script defer src="js/games/ikilem.js"></script>
 
