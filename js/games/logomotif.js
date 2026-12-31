@@ -1,435 +1,325 @@
 // ==========================================
 // 11. OYUN: LOGOMOTİF
 // ==========================================
-
-const LM_STORAGE_KEY = "backoyun_logomotif_leaderboard_v1";
-const LM_DEFAULT_ANSWER = "GAZİANTEP FK";
+const LM_ANSWER = "GAZİANTEP FK";
 const LM_MAX_ATTEMPTS = 5;
-const LM_MASK_LEVELS = [7, 15, 25, 32, 45, 100];
-const LM_POINTS_TABLE = [100, 80, 70, 60, 50];
+const LM_MASK_LEVELS = [7, 15, 25, 32, 45];
+const LM_POINTS_TABLE = [100, 90, 80, 70, 50];
+const LM_DURATION_MS = 180 * 1000;
+const LM_BALL = `<circle cx="20" cy="20" r="19" fill="#eef4ff" stroke="#bcd6f5" stroke-width="2"/><path fill="#3b5998" d="M20 12l7.6 5.5-2.9 9h-9.4l-2.9-9zM15 2.2h10L20 7zM35.5 10l3 9.5-6.3-3zM33 33l-8 5.6.8-7zM7 33l8 5.6-.8-7zM4.5 10l-3 9.5 6.3-3z"/><path stroke="#3b5998" stroke-width="1.6" d="M20 12V7M27.6 17.5l4.6-1M24.7 26.5l1.1 5.1M15.3 26.5l-1.1 5.1M12.4 17.5l-4.6-1"/>`;
 
 let lmClubs = [];
 let lmClubsLoaded = false;
-let lmActiveUsername = "";
-let lmWrongCount = 0;
-let lmTriedNormalized = new Set();
-let lmGameOver = false;
-let lmLeaderboardCache = [];
-let lmBlinkTimer = null;
+let lmRound = null;
+let lmTimerId = null;
+let lmWarningId = null;
+let lmMatches = [];
+let lmActiveIndex = 0;
 
-function lmNormalizeTurkish(str) {
-  return String(str || "")
-    .toLocaleLowerCase("tr-TR")
-    .trim();
-}
-
-function lmSortEntries(list) {
-  return [...list].sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    if (a.attempts !== b.attempts) return a.attempts - b.attempts;
-    return b.timestamp - a.timestamp;
-  });
-}
-
-function lmReadLocalLeaderboard() {
+const lmEl = id => document.getElementById(id);
+// Büyük/küçük harf ve Türkçe karakter farkını yok sayar ("goz" → "Göztepe").
+const lmFold = text => String(text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const lmOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
+const lmKey = (type, owner) => `logomotif_${type}_${LM_ANSWER}_${owner}`;
+function lmRead(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }
+function lmStore(key, value) {
   try {
-    const raw = localStorage.getItem(LM_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function lmWriteLocalLeaderboard(list) {
-  localStorage.setItem(LM_STORAGE_KEY, JSON.stringify(list));
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch (_) { /* depolama kapalı */ }
 }
 
 async function fetchLogomotifClubs() {
-  if (lmClubsLoaded && lmClubs.length > 0) return lmClubs;
+  if (lmClubsLoaded) return;
+  let names = [];
   try {
     const res = await fetch("./query1.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`query1.json yüklenemedi (${res.status})`);
+    if (!res.ok) throw new Error(res.status);
     const data = await res.json();
-
-    let extracted = [];
-    if (Array.isArray(data)) {
-      extracted = data.map(item =>
-        typeof item === "string"
-          ? item
-          : (item?.clubLabel?.value || item?.takimLabel?.value || item?.teamLabel?.value || item?.name || item?.label || "")
-      );
-    } else if (Array.isArray(data?.results?.bindings)) {
-      extracted = data.results.bindings.map(b =>
-        b?.clubLabel?.value ||
-        b?.takimLabel?.value ||
-        b?.teamLabel?.value ||
-        b?.label?.value ||
-        ""
-      );
-    }
-
-    // Benzersizleştir ve boşları temizle
-    const seen = new Set();
-    lmClubs = extracted
-      .map(s => String(s || "").trim())
-      .filter(s => {
-        if (!s) return false;
-        const key = lmNormalizeTurkish(s);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-
-    // Varsayılan cevabın listede olduğundan emin ol
-    const hasDefault = lmClubs.some(c => lmNormalizeTurkish(c) === lmNormalizeTurkish(LM_DEFAULT_ANSWER));
-    if (!hasDefault) lmClubs.push(LM_DEFAULT_ANSWER);
-
-    lmClubsLoaded = lmClubs.length > 1;
-    return lmClubs;
+    names = (data?.results?.bindings || []).map(b => b?.clubLabel?.value || "");
+    lmClubsLoaded = true;
   } catch (e) {
     console.error("query1.json okuma hatası:", e);
-    lmClubs = [LM_DEFAULT_ANSWER];
-    return lmClubs;
   }
+  names.push(LM_ANSWER);
+  const seen = new Map();
+  names.forEach(name => {
+    const key = lmFold(name);
+    // Milli takımlar, sezon sayfaları ve adı olmayan kayıtlar (Q123…) listeye alınmaz
+    if (/milli futbol takimi|sezonu$|^q\d+$/.test(key)) return;
+    if (key && !seen.has(key)) seen.set(key, name.trim());
+  });
+  // Cevap, listedeki normal yazımıyla görünsün
+  lmClubs = [...seen.values()].sort((a, b) => a.localeCompare(b, "tr"));
 }
 
-async function fetchLogomotifLeaderboard() {
-  const localList = lmReadLocalLeaderboard();
-  if (!isCloudEnabled() || !CLOUD_CONFIG.logomotifTable) {
-    lmLeaderboardCache = lmSortEntries(localList);
-    return lmLeaderboardCache;
-  }
-
-  try {
-    const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.logomotifTable}?select=*&order=score.desc,attempts.asc,created_at.desc`;
-    const res = await fetch(endpoint, {
-      headers: {
-        "apikey": CLOUD_CONFIG.anonKey,
-        "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`
-      }
-    });
-    if (!res.ok) throw new Error("Cloud read failed");
-    const rows = await res.json();
-    const normalized = rows.map(r => ({
-      id: r.id,
-      username: r.username,
-      score: Number(r.score),
-      attempts: Number(r.attempts),
-      won: Boolean(r.won),
-      timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
-    }));
-    lmLeaderboardCache = lmSortEntries(normalized);
-    lmWriteLocalLeaderboard(lmLeaderboardCache);
-    return lmLeaderboardCache;
-  } catch (e) {
-    lmLeaderboardCache = lmSortEntries(localList);
-    return lmLeaderboardCache;
-  }
+// ---------- Tur ----------
+function newLogomotifRound() {
+  const owner = lmOwner();
+  return { owner, tried: [], deadline: null, over: false, won: false, timedOut: false, replay: Boolean(lmRead(lmKey("done", owner))) };
+}
+// İlk tur saklanır: sayfayı yenilemek hakları ve süreyi sıfırlamaz.
+function saveLogomotifRound() {
+  if (!lmRound.replay) lmStore(lmKey("round", lmRound.owner), lmRound.over ? null : lmRound);
 }
 
-async function persistLogomotifEntry(entry) {
-  if (guestMode) return;
-  const updatedLocal = lmSortEntries([...lmReadLocalLeaderboard(), entry]);
-  lmWriteLocalLeaderboard(updatedLocal);
-  lmLeaderboardCache = updatedLocal;
-
-  if (!isCloudEnabled() || !CLOUD_CONFIG.logomotifTable) return;
-
-  try {
-    const endpoint = `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.logomotifTable}`;
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "apikey": CLOUD_CONFIG.anonKey,
-        "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}`,
-        "Content-Type": "application/json",
-        "Prefer": "return=representation"
-      },
-      body: JSON.stringify({
-        username: entry.username,
-        score: entry.score,
-        attempts: entry.attempts,
-        won: entry.won
-      })
-    });
-    if (res.ok) {
-      await fetchLogomotifLeaderboard();
-      renderLogomotifLeaderboard();
-    }
-  } catch (e) {
-    console.error("Supabase kayıt hatası:", e);
+function initLogomotifGame() {
+  const owner = lmOwner();
+  if (!lmRound || lmRound.owner !== owner || lmRound.over) {
+    stopLogomotifTimer();
+    const saved = lmRead(lmKey("round", owner));
+    lmRound = saved && !lmRead(lmKey("done", owner)) ? saved : newLogomotifRound();
+    resetLogomotifInput();
   }
+  lmEl("lg-warning").classList.add("hidden");
+  renderLogomotif();
+  if (lmRound.deadline) startLogomotifTimer();
+  fetchLogomotifClubs();
+  loadLogomotifLeaderboard();
+  openLogomotifHelp();
 }
 
-async function initLogomotifGame() {
-  const badge = document.getElementById("lm-storage-badge");
-  if (badge) {
-    badge.textContent = "";
-  }
+function replayLogomotif() {
+  stopLogomotifTimer();
+  lmRound = newLogomotifRound();
+  resetLogomotifInput();
+  beginLogomotifClock();
+  renderLogomotif();
+}
 
+function openLogomotifHelp() {
+  const dialog = lmEl("lg-help");
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+// Süre, "Nasıl Oynanır" ilk kez kapatıldığında başlar.
+lmEl("lg-help").addEventListener("close", () => {
+  if (lmRound && !lmRound.over && !lmRound.deadline) {
+    beginLogomotifClock();
+    renderLogomotif();
+  }
+});
+
+// ---------- Süre ----------
+function beginLogomotifClock() {
+  lmRound.deadline = Date.now() + LM_DURATION_MS;
+  saveLogomotifRound();
+  startLogomotifTimer();
+}
+function startLogomotifTimer() {
+  stopLogomotifTimer();
+  if (lmRound.over) return;
+  lmTimerId = setInterval(tickLogomotif, 250);
+  tickLogomotif();
+}
+function stopLogomotifTimer() {
+  clearInterval(lmTimerId);
+  lmTimerId = null;
+}
+function tickLogomotif() {
+  if (!lmRound || lmRound.owner !== lmOwner()) return stopLogomotifTimer();
+  renderLogomotifTime();
+  if (Date.now() >= lmRound.deadline) {
+    lmRound.timedOut = true;
+    finishLogomotif(false);
+  }
+}
+function renderLogomotifTime() {
+  let left = LM_DURATION_MS;
+  if (lmRound.over) left = lmRound.timeLeft || 0;
+  else if (lmRound.deadline) left = Math.max(0, lmRound.deadline - Date.now());
+  const seconds = Math.ceil(left / 1000);
+  lmEl("lg-time").textContent = seconds;
+  lmEl("lg-timefill").style.width = `${(left / LM_DURATION_MS) * 100}%`;
+  lmEl("lg-card").classList.toggle("low-time", seconds <= 30);
+}
+
+// ---------- Arama ve tahmin ----------
+function resetLogomotifInput() {
+  lmEl("lg-input").value = "";
+  closeLogomotifList();
+  lmEl("lg-note").textContent = "";
+}
+function closeLogomotifList() {
+  lmMatches = [];
+  lmEl("lg-list").classList.add("hidden");
+  lmEl("lg-list").innerHTML = "";
+}
+
+async function handleLogomotifSearch() {
   await fetchLogomotifClubs();
-  await fetchLogomotifLeaderboard();
-  renderLogomotifLeaderboard();
-
-  if (!lmActiveUsername) {
-    document.getElementById("lm-username-step").classList.remove("hidden");
-    document.getElementById("lm-play-step").classList.add("hidden");
-    const attemptsEl = document.getElementById("lm-attempts-left");
-    if (attemptsEl) attemptsEl.textContent = String(LM_MAX_ATTEMPTS);
-    const scoreEl = document.getElementById("lm-score");
-    if (scoreEl) scoreEl.textContent = "0";
-  }
+  const query = lmFold(lmEl("lg-input").value);
+  if (!query || !lmRound || lmRound.over) return closeLogomotifList();
+  const starts = lmClubs.filter(c => lmFold(c).startsWith(query));
+  const includes = query.length > 1 ? lmClubs.filter(c => !lmFold(c).startsWith(query) && lmFold(c).includes(query)) : [];
+  lmMatches = [...starts, ...includes].slice(0, 40);
+  lmActiveIndex = 0;
+  renderLogomotifList(query);
 }
 
-function startLogomotifGame() {
-  const input = document.getElementById("lm-username-input");
-  const errEl = document.getElementById("lm-username-error");
-  const username = input.value.trim();
-
-  if (!username) {
-    errEl.textContent = "Lütfen bir kullanıcı adı yaz.";
+function renderLogomotifList(query) {
+  const list = lmEl("lg-list");
+  list.classList.remove("hidden");
+  if (!lmMatches.length) {
+    list.innerHTML = `<div class="lg-empty">Eşleşen kulüp bulunamadı</div>`;
     return;
   }
-
-  errEl.textContent = "";
-  lmActiveUsername = username;
-  lmWrongCount = 0;
-  lmTriedNormalized = new Set();
-  lmGameOver = false;
-
-  document.getElementById("lm-active-user").textContent = lmActiveUsername;
-  document.getElementById("lm-username-step").classList.add("hidden");
-  document.getElementById("lm-play-step").classList.remove("hidden");
-  document.getElementById("lm-finished-actions").classList.add("hidden");
-
-  const historyEl = document.getElementById("lm-guesses-history");
-  if (historyEl) historyEl.innerHTML = "";
-
-  const attemptsEl = document.getElementById("lm-attempts-left");
-  if (attemptsEl) attemptsEl.textContent = String(LM_MAX_ATTEMPTS);
-
-  const scoreEl = document.getElementById("lm-score");
-  if (scoreEl) scoreEl.textContent = "0";
-
-  const banner = document.getElementById("lm-status-banner");
-  banner.className = "lm-status-banner hidden";
-  banner.textContent = "";
-
-  const searchInput = document.getElementById("lm-search-input");
-  searchInput.value = "";
-  searchInput.disabled = false;
-  searchInput.focus();
-
-  document.getElementById("lm-dropdown").classList.add("hidden");
-  lmApplyMask(LM_MASK_LEVELS[0]);
-}
-
-function lmApplyMask(percent) {
-  const img = document.getElementById("lm-logo-img");
-  if (img) img.style.clipPath = `circle(${percent}% at 50% 50%)`;
-  const zoomText = document.getElementById("lm-zoom-text");
-  if (zoomText) zoomText.textContent = "";
-}
-
-function lmShowBanner(text, type, blink = false) {
-  const banner = document.getElementById("lm-status-banner");
-  if (lmBlinkTimer) {
-    clearTimeout(lmBlinkTimer);
-    lmBlinkTimer = null;
-  }
-  banner.textContent = text;
-  banner.className = `lm-status-banner ${type}${blink ? " blink" : ""}`;
-  if (blink) {
-    lmBlinkTimer = setTimeout(() => {
-      if (!lmGameOver) {
-        banner.className = "lm-status-banner hidden";
-        banner.textContent = "";
-      }
-    }, 3000);
-  }
-}
-
-function handleLogomotifSearchInput() {
-  const input = document.getElementById("lm-search-input");
-  const dropdown = document.getElementById("lm-dropdown");
-  if (lmGameOver) {
-    dropdown.classList.add("hidden");
-    return;
-  }
-
-  const query = lmNormalizeTurkish(input.value);
-  if (query.length < 3) {
-    dropdown.classList.add("hidden");
-    dropdown.innerHTML = "";
-    return;
-  }
-
-  // İlk 3 harfi eşleşen veya girilen metni içeren kulüpler (önce ilk 3 harfi aynı olanlar üstte)
-  const startsWithMatches = lmClubs.filter(c => lmNormalizeTurkish(c).startsWith(query));
-  const includesMatches = lmClubs.filter(c => {
-    const norm = lmNormalizeTurkish(c);
-    return !norm.startsWith(query) && norm.includes(query);
-  });
-
-  const combined = [...startsWithMatches, ...includesMatches].slice(0, 40);
-
-  if (combined.length === 0) {
-    dropdown.innerHTML = `<div class="lm-dropdown-item" style="cursor:default; color:var(--text-muted);">Eşleşen kulüp bulunamadı</div>`;
-    dropdown.classList.remove("hidden");
-    return;
-  }
-
-  dropdown.innerHTML = "";
-  combined.forEach(clubName => {
-    const item = document.createElement("div");
-    item.className = "lm-dropdown-item";
-    item.textContent = clubName;
-    item.addEventListener("click", () => {
-      input.value = clubName;
-      dropdown.classList.add("hidden");
-      submitLogomotifGuess(clubName);
-    });
-    dropdown.appendChild(item);
-  });
-  dropdown.classList.remove("hidden");
-}
-
-async function submitLogomotifGuess(clubName) {
-  if (lmGameOver) return;
-
-  const normGuess = lmNormalizeTurkish(clubName);
-  const normAnswer = lmNormalizeTurkish(LM_DEFAULT_ANSWER);
-
-  // Aynı yanlış tahmin tekrar yapılırsa
-  if (lmTriedNormalized.has(normGuess)) {
-    lmShowBanner("DAHA ÖNCE DENEDİNİZ HATALI TAHMİN !", "error", true);
-    document.getElementById("lm-search-input").value = "";
-    return;
-  }
-
-  if (normGuess === normAnswer) {
-    // DOĞRU CEVAP
-    const attemptNumber = lmWrongCount + 1;
-    const earnedScore = LM_POINTS_TABLE[attemptNumber - 1] ?? 50;
-    lmGameOver = true;
-
-    lmApplyMask(100);
-    lmShowBanner(`TEBRİKLER ! Doğru cevap : ${LM_DEFAULT_ANSWER}`, "success", false);
-
-    const scoreEl = document.getElementById("lm-score");
-    if (scoreEl) scoreEl.textContent = String(earnedScore);
-    document.getElementById("lm-search-input").disabled = true;
-    document.getElementById("lm-finished-actions").classList.remove("hidden");
-
-    await persistLogomotifEntry({
-      id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-      username: lmActiveUsername,
-      score: earnedScore,
-      attempts: attemptNumber,
-      won: true,
-      timestamp: Date.now()
-    });
-    renderLogomotifLeaderboard();
-    return;
-  }
-
-  // YANLIŞ TAHMİN
-  lmTriedNormalized.add(normGuess);
-  lmWrongCount += 1;
-
-  const remaining = Math.max(0, LM_MAX_ATTEMPTS - lmWrongCount);
-  const attemptsEl = document.getElementById("lm-attempts-left");
-  if (attemptsEl) attemptsEl.textContent = String(remaining);
-  document.getElementById("lm-search-input").value = "";
-
-  const nextMask = LM_MASK_LEVELS[Math.min(lmWrongCount, LM_MASK_LEVELS.length - 1)];
-  lmApplyMask(nextMask);
-
-  if (lmWrongCount >= LM_MAX_ATTEMPTS) {
-    lmGameOver = true;
-    lmApplyMask(100);
-    lmShowBanner(`OYUN BİTTİ ! Doğru cevap : ${LM_DEFAULT_ANSWER}`, "error", false);
-    document.getElementById("lm-search-input").disabled = true;
-    document.getElementById("lm-finished-actions").classList.remove("hidden");
-
-    await persistLogomotifEntry({
-      id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-      username: lmActiveUsername,
-      score: 0,
-      attempts: LM_MAX_ATTEMPTS,
-      won: false,
-      timestamp: Date.now()
-    });
-    renderLogomotifLeaderboard();
-  }
-}
-
-function resetLogomotifForNewPlayer() {
-  lmActiveUsername = "";
-  lmWrongCount = 0;
-  lmTriedNormalized = new Set();
-  lmGameOver = false;
-  document.getElementById("lm-username-input").value = "";
-  document.getElementById("lm-play-step").classList.add("hidden");
-  document.getElementById("lm-username-step").classList.remove("hidden");
-  const attemptsEl = document.getElementById("lm-attempts-left");
-  if (attemptsEl) attemptsEl.textContent = String(LM_MAX_ATTEMPTS);
-  const scoreEl = document.getElementById("lm-score");
-  if (scoreEl) scoreEl.textContent = "0";
-  document.getElementById("lm-username-input").focus();
-}
-
-function renderLogomotifLeaderboard() {
-  const tbody = document.getElementById("lm-leaderboard-body");
-  if (!tbody) return;
-  const board = lmLeaderboardCache.length > 0 ? lmLeaderboardCache : lmSortEntries(lmReadLocalLeaderboard());
-
-  if (board.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">
-          Henüz kayıt yok. İlk tahmini yapıp zirveye yerleş!
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  tbody.innerHTML = board.map((entry, idx) => {
-    const medal = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-    return `
-      <tr class="${idx === 0 ? 'rank-1' : ''}">
-        <td>${medal}</td>
-        <td>${entry.username}</td>
-        <td>${entry.score}</td>
-      </tr>
-    `;
+  list.innerHTML = lmMatches.map((name, i) => {
+    const mark = lmFold(name).startsWith(query) ? query.length : 0;
+    return `<button type="button" role="option" class="lg-item${i === lmActiveIndex ? " active" : ""}" data-index="${i}"><b>${escapeHtml(name.slice(0, mark))}</b>${escapeHtml(name.slice(mark))}</button>`;
   }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const userInput = document.getElementById("lm-username-input");
-  if (userInput) {
-    userInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        startLogomotifGame();
+function submitLogomotifGuess(clubName) {
+  if (!lmRound || lmRound.over || !lmRound.deadline) return;
+  if (Date.now() >= lmRound.deadline) return tickLogomotif();
+  const guess = lmFold(clubName);
+  lmEl("lg-input").value = "";
+  closeLogomotifList();
+
+  if (guess === lmFold(LM_ANSWER)) return finishLogomotif(true);
+  if (lmRound.tried.includes(guess)) return showLogomotifRepeat(); // hak gitmez
+
+  lmRound.tried.push(guess);
+  if (lmRound.tried.length >= LM_MAX_ATTEMPTS) return finishLogomotif(false);
+  saveLogomotifRound();
+  renderLogomotif();
+}
+
+function showLogomotifRepeat() {
+  const el = lmEl("lg-warning");
+  clearTimeout(lmWarningId);
+  el.classList.add("hidden");
+  void el.offsetWidth; // yanıp sönmeyi baştan başlatır
+  el.classList.remove("hidden");
+  lmWarningId = setTimeout(() => el.classList.add("hidden"), 2000);
+}
+
+const logomotifScore = () => lmRound.won ? LM_POINTS_TABLE[lmRound.tried.length] : 0;
+
+function finishLogomotif(won) {
+  stopLogomotifTimer();
+  lmRound.timeLeft = Math.max(0, lmRound.deadline - Date.now());
+  lmRound.over = true;
+  lmRound.won = won;
+  closeLogomotifList();
+  lmEl("lg-input").blur();
+  lmEl("lg-warning").classList.add("hidden");
+
+  if (!lmRound.replay && !guestMode) {
+    lmStore(lmKey("done", lmRound.owner), {
+      saved: false,
+      entry: {
+        username: currentPlayer.username,
+        score: logomotifScore(),
+        attempts: Math.min(LM_MAX_ATTEMPTS, lmRound.tried.length + (won ? 1 : 0)) || 1,
+        won,
+        seconds: Math.round((LM_DURATION_MS - lmRound.timeLeft) / 1000)
       }
     });
   }
+  saveLogomotifRound();
+  renderLogomotif();
+  if (guestMode) lmEl("lg-note").textContent = "Misafir puanları tabloya kaydedilmez.";
+  else if (lmRound.replay) lmEl("lg-note").textContent = "Tabloda ilk oyununun puanı geçerli.";
+  if (!lmEl("game-logomotif").classList.contains("hidden")) lmEl("lg-result").scrollIntoView({ block: "nearest" });
+  loadLogomotifLeaderboard();
+}
 
-  const searchInput = document.getElementById("lm-search-input");
-  if (searchInput) {
-    searchInput.addEventListener("input", handleLogomotifSearchInput);
+// ---------- Ekran ----------
+function renderLogomotif() {
+  const { tried, over, won, timedOut, deadline } = lmRound;
+  lmEl("lg-balls").innerHTML = Array.from({ length: LM_MAX_ATTEMPTS }, (_, i) =>
+    `<svg class="lg-ball${i < tried.length ? " spent" : ""}" viewBox="0 0 40 40" aria-hidden="true">${LM_BALL}</svg>`).join("");
+  lmEl("lg-balls").setAttribute("aria-label", `${LM_MAX_ATTEMPTS - tried.length} tahmin hakkı kaldı`);
+  renderLogomotifTime();
+
+  const percent = over && won ? 100 : LM_MASK_LEVELS[Math.min(tried.length, LM_MASK_LEVELS.length - 1)];
+  lmEl("lg-logo").style.clipPath = percent === 100 ? "none" : `circle(${percent}% at 50% 50%)`;
+
+  lmEl("lg-input").disabled = !deadline;
+  lmEl("lg-search").classList.toggle("hidden", over);
+  lmEl("lg-result").classList.toggle("hidden", !over);
+  if (!over) return;
+
+  lmEl("lg-result").classList.toggle("lost", !won);
+  lmEl("lg-result-title").textContent = won ? "TEBRİKLER!" : timedOut ? "SÜRE BİTTİ!" : "BİTTİ!";
+  if (won) lmEl("lg-result-text").innerHTML = `TOPLAM PUAN : <strong>${logomotifScore()}</strong>`;
+  else lmEl("lg-result-text").textContent = "PUAN KAZANAMADINIZ.";
+  // Takımın adı yalnızca bilince gösterilir.
+  lmEl("lg-answer").textContent = won ? LM_ANSWER : "";
+  lmEl("lg-answer").classList.toggle("hidden", !won);
+}
+
+// ---------- Puan tablosu (Supabase) ----------
+function logomotifEndpoint() {
+  return `${CLOUD_CONFIG.url.replace(/\/+$/, "")}/rest/v1/${CLOUD_CONFIG.logomotifTable}`;
+}
+
+async function saveLogomotifScore() {
+  if (guestMode || !currentPlayer || !isCloudEnabled()) return;
+  const key = lmKey("done", currentPlayer.id);
+  const record = lmRead(key);
+  if (!record || record.saved) return;
+  lmStore(key, { ...record, saved: true }); // aynı anda iki kez gönderilmesin
+  try {
+    const res = await fetch(logomotifEndpoint(), {
+      method: "POST",
+      headers: {
+        apikey: CLOUD_CONFIG.anonKey,
+        Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(record.entry)
+    });
+    if (res.status === 409) lmEl("lg-note").textContent = "Tabloda ilk oyununun puanı geçerli.";
+    else if (!res.ok) throw new Error(res.status);
+  } catch (e) {
+    console.error("LOGOMOTİF puanı kaydedilemedi:", e);
+    lmStore(key, record);
+    lmEl("lg-note").textContent = "Puanın şu an kaydedilemedi. Oyuna tekrar girdiğinde yeniden denenecek.";
   }
+}
 
-  // Dropdown dışına tıklayınca kapat
-  document.addEventListener("click", (e) => {
-    const wrap = document.querySelector(".lm-autocomplete-wrap");
-    const dropdown = document.getElementById("lm-dropdown");
-    if (wrap && dropdown && !wrap.contains(e.target)) {
-      dropdown.classList.add("hidden");
+async function loadLogomotifLeaderboard() {
+  await saveLogomotifScore();
+  const tbody = lmEl("lm-leaderboard-body");
+  const message = text => `<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">${text}</td></tr>`;
+  try {
+    const res = await fetch(`${logomotifEndpoint()}?select=username,score&order=score.desc,seconds.asc,created_at.asc`, {
+      headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    // Başka cihazda oynamış kullanıcının yeni turu "tekrar" sayılır.
+    if (!guestMode && currentPlayer && lmRound && !lmRound.over && rows.some(r => r.username === currentPlayer.username)) {
+      lmRound.replay = true;
     }
-  });
+    tbody.innerHTML = rows.length ? rows.map((row, i) =>
+      `<tr class="${i === 0 ? "rank-1" : ""}"><td><span class="lg-rank">${i + 1}</span></td><td>${escapeHtml(row.username)}</td><td>${Number(row.score)}</td></tr>`
+    ).join("") : message("Henüz puan yok. İlk sırayı sen al!");
+  } catch (e) {
+    tbody.innerHTML = message("Puan tablosu yüklenemedi.");
+  }
+}
+
+lmEl("lg-input").addEventListener("input", handleLogomotifSearch);
+lmEl("lg-input").addEventListener("keydown", e => {
+  if (!lmMatches.length) return;
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitLogomotifGuess(lmMatches[lmActiveIndex]);
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    lmActiveIndex = (lmActiveIndex + step + lmMatches.length) % lmMatches.length;
+    renderLogomotifList(lmFold(lmEl("lg-input").value));
+    lmEl("lg-list").querySelector(".active").scrollIntoView({ block: "nearest" });
+  }
+});
+lmEl("lg-list").addEventListener("click", e => {
+  const item = e.target.closest(".lg-item");
+  if (item) submitLogomotifGuess(lmMatches[Number(item.dataset.index)]);
 });
