@@ -1,0 +1,63 @@
+/* FUTBOLUN ENLERİ: yalnızca bu oyunu etkiler */
+#game-enler { padding: 28px 16px; }
+.fe-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+.fe-head { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.fe-head h2 { margin: 0; color: #fffbeb; font-size: clamp(1.45rem, 6.8vw, 2.3rem); font-weight: 900; white-space: nowrap; }
+.fe-info { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
+.fe-sub { margin: 8px auto 18px; max-width: 400px; color: var(--text-muted); font-size: .9rem; line-height: 1.5; }
+.fe-card { padding: 16px 10px; border-radius: 22px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); }
+.fe-topic { margin: 0 6px 14px; color: #a7f3b4; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.fe-stats { display: grid; grid-template-columns: 1fr 1fr; }
+.fe-stats > div + div { border-left: 1px solid #2f4a86; }
+.fe-stats small { display: block; color: #b9c6e4; font-size: .7rem; font-weight: 700; letter-spacing: 3px; }
+.fe-stats strong { color: #a7f3b4; font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fe-timebar { height: 8px; margin: 10px 0 14px; background: #334a85; border-radius: 4px; overflow: hidden; }
+.fe-timebar i { display: block; width: 100%; height: 100%; background: #7ed63a; transition: width .25s linear; }
+.fe-card.low-time .fe-timebar i { background: #ef4444; }
+.fe-card.low-time #fe-time { color: #fca5a5; }
+
+.fe-pitch { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 7 / 10; border-radius: 16px; border: 2px solid #2b4a8a; overflow: hidden; background: repeating-linear-gradient(#17693c 0 10%, #145d36 10% 20%); }
+.fe-pitch svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(232, 245, 233, .55); stroke-width: 2; }
+.fe-slot { position: absolute; transform: translate(-50%, -50%); width: 26%; aspect-ratio: 1; padding: 0; border-radius: 50%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed #8fa8e0; background: #101b42; color: #dbe6ff; font-family: 'Outfit', sans-serif; cursor: pointer; }
+.fe-slot.active { border: 3px solid #fde68a; color: #fde68a; box-shadow: 0 0 0 7px rgba(253, 230, 138, .22); }
+.fe-slot.full { border: 2px solid #fff; background: linear-gradient(#86e62c, #2f9e27); color: #06210a; cursor: default; }
+.fe-slot.bad { border: 3px solid #fff; background: #dc2626; color: #fff; box-shadow: 0 0 0 7px rgba(239, 68, 68, .4); }
+.fe-plus { font-size: 1.6rem; line-height: 1; }
+.fe-pos { font-size: clamp(.6rem, 2.7vw, .75rem); font-weight: 700; }
+.fe-name { display: inline-block; white-space: nowrap; font-weight: 900; line-height: 1.1; }
+.fe-cm { margin-top: 2px; white-space: nowrap; font-size: clamp(.62rem, 2.9vw, .82rem); font-weight: 700; }
+.fe-warning { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: max-content; max-width: 92%; padding: 13px 20px; border-radius: 14px; border: 2px solid #ef4444; background: #101b40; color: #fecaca; font-size: 1.1rem; font-weight: 900; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); pointer-events: none; }
+
+.fe-entry { display: flex; gap: 8px; margin-top: 14px; }
+.fe-entry input { flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1.5px solid #86efac; background: #101b42; color: #fffbeb; font: 600 16px 'Outfit', sans-serif; }
+.fe-entry input::placeholder { color: #8fa1c9; font-size: 12.5px; }
+.fe-entry input:disabled { opacity: .6; }
+.fe-entry button { flex: none; }
+.fe-result { margin-top: 14px; padding: 20px 14px; border-radius: 16px; border: 1px solid #3f9e28; background: #0d1838; }
+.fe-result.lost { border-color: #ef4444; }
+.fe-result h3 { margin: 0 0 6px; color: #9be74a; font-size: clamp(1.35rem, 6vw, 1.8rem); font-weight: 900; }
+.fe-result.lost h3 { color: #f87171; }
+.fe-result p { margin: 0 0 12px; color: #fffbeb; font-weight: 800; font-size: 1.1rem; }
+.fe-result strong { color: #9be74a; font-size: 1.45rem; }
+.fe-result .fe-note { color: var(--text-muted); font-size: .82rem; font-weight: 400; }
+.fe-note:empty { display: none; }
+.fe-secondary { width: 100%; max-width: 280px; padding: 12px; border-radius: 12px; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
+
+#game-enler .fe-table { margin-top: 18px; text-align: left; }
+.fe-table .leaderboard-title { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.fe-table th:last-child, .fe-table td:last-child, .fe-dialog th:not(:first-child), .fe-dialog td:not(:first-child) { text-align: right; }
+.fe-table td, .fe-dialog td { overflow-wrap: anywhere; }
+
+.fe-dialog { width: min(92vw, 460px); max-height: 86vh; margin: auto; padding: 24px 18px; overflow-y: auto; border-radius: 20px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); color: #e5edff; text-align: left; }
+.fe-dialog::backdrop { background: rgba(4, 10, 28, .78); }
+.fe-dialog:focus { outline: none; }
+.fe-dialog h3 { margin: 0 42px 16px; text-align: center; color: #fffbeb; font-size: 1.3rem; }
+.fe-dialog h4 { margin: 18px 0 8px; color: #86efac; font-size: 1.05rem; }
+.fe-dialog p { margin: 0 0 12px; line-height: 1.55; font-size: .93rem; }
+.fe-dialog ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.fe-dialog li { padding: 6px 0; border-bottom: 1px solid rgba(79, 111, 174, .25); font-size: .9rem; }
+.fe-dialog li b { color: #a7f3b4; }
+.fe-dialog .leaderboard-table th, .fe-dialog .leaderboard-table td { padding: 10px 6px; font-size: .88rem; }
+.fe-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #b9c6e4; background: transparent; color: #fff; cursor: pointer; }
+#game-enler button:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+@media (max-width: 600px) { #game-enler { padding: 20px 8px; } }
