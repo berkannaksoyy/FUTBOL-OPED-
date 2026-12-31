@@ -1,0 +1,43 @@
+/* TERS KÖŞE: yalnızca bu oyunu etkiler. Saha ve animasyonlar style.css'ten gelir. */
+#game-terskose { padding: 28px 16px; }
+.tkn-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+.tkn-head { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.tkn-head h2 { margin: 0; color: #fffbeb; font-size: clamp(1.8rem, 8vw, 2.5rem); font-weight: 900; }
+.tkn-info { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
+.tkn-sub { margin: 6px 0 16px; color: var(--text-muted); font-size: .9rem; }
+.tkn-card { padding: 16px 12px; border-radius: 22px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); }
+.tkn-stats { display: grid; grid-template-columns: 1.7fr 1fr; margin-bottom: 14px; }
+.tkn-stats > div + div { border-left: 1px solid #2f4a86; }
+.tkn-stats small { display: block; margin-bottom: 6px; color: #b9c6e4; font-size: .7rem; font-weight: 700; letter-spacing: 3px; }
+.tkn-stats strong { display: block; color: #a7f3b4; font-size: 1.85rem; line-height: 36px; }
+#tk-shots { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2vw, 9px); height: 36px; }
+.tk-shot { width: clamp(24px, 7vw, 29px); height: clamp(24px, 7vw, 29px); border-radius: 50%; line-height: 0; }
+.tk-shot svg { width: 100%; height: 100%; }
+.tk-shot.goal { box-shadow: 0 0 0 3px #7ed63a; }
+.tk-shot.save { box-shadow: 0 0 0 3px #ef4444; opacity: .45; }
+#game-terskose .tk-stage { aspect-ratio: 4 / 3; margin-bottom: 0; border-color: #2b4a8a; }
+.tk-ring { position: absolute; top: 33%; z-index: 10; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(134, 239, 172, .85); background: rgba(101, 201, 42, .2); pointer-events: none; }
+.tkn-hint { margin: 12px 0 10px; color: #dbe6ff; font-size: .9rem; }
+.tkn-arrows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.tk-arrow { display: flex; justify-content: center; padding: 14px 0; border-radius: 12px; border: 2px solid #65c92a; background: linear-gradient(#263a76, #1b2b5c); color: #86e62c; cursor: pointer; touch-action: manipulation; }
+.tk-arrow:active:not(:disabled) { transform: translateY(2px); }
+.tk-arrow:disabled { opacity: .5; cursor: default; }
+.tkn-result { margin-top: 12px; padding: 18px 14px; border-radius: 16px; border: 1px solid #3f9e28; background: #0d1838; }
+.tkn-result h3 { margin: 0 0 6px; color: #9be74a; font-size: clamp(1.45rem, 6.4vw, 1.85rem); font-weight: 900; }
+.tkn-result p { margin: 0 0 12px; color: #fffbeb; font-weight: 800; font-size: 1.1rem; }
+.tkn-result p strong { color: #9be74a; font-size: 1.5rem; }
+.tkn-result .tkn-note { color: var(--text-muted); font-size: .82rem; font-weight: 400; }
+.tkn-note:empty { display: none; }
+.tkn-secondary { width: 100%; max-width: 280px; padding: 12px; border-radius: 12px; border: 1.5px solid #86efac; background: transparent; color: #86efac; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
+#game-terskose .tkn-table { margin-top: 18px; text-align: left; }
+.tkn-table th:last-child, .tkn-table td:last-child { text-align: right; }
+.tkn-table td { overflow-wrap: anywhere; }
+.tkn-dialog { width: min(92vw, 440px); max-height: 86vh; margin: auto; padding: 24px 20px; overflow-y: auto; border-radius: 20px; border: 1px solid #2b4a8a; background: linear-gradient(145deg, #1b2b4b, #101b40); color: #e5edff; text-align: left; }
+.tkn-dialog::backdrop { background: rgba(4, 10, 28, .78); }
+.tkn-dialog:focus { outline: none; }
+.tkn-dialog h3 { margin: 0 40px 16px; text-align: center; color: #fffbeb; font-size: 1.35rem; }
+.tkn-dialog h4 { margin: 18px 0 8px; color: #86efac; font-size: 1.05rem; }
+.tkn-dialog p { margin: 0 0 12px; line-height: 1.55; font-size: .93rem; }
+.tkn-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #b9c6e4; background: transparent; color: #fff; cursor: pointer; }
+#game-terskose button:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+@media (max-width: 600px) { #game-terskose { padding: 20px 8px; } }
