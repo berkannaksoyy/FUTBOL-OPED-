@@ -104,7 +104,7 @@ async function loadPeriodLeaderboards() {
     (data || []).forEach(row => totals[row.username] = (totals[row.username] || 0) + Number(row.score || 0));
     const sorted = Object.entries(totals).sort((a,b) => b[1]-a[1]).slice(0,10);
     document.getElementById(id).innerHTML = sorted.length
-      ? sorted.map(([name, score]) => `<li><span>${escapeHtml(name)}</span><b>${score}</b></li>`).join("")
+      ? sorted.map(([name, score], i) => `<li>${rankBadge(i)}<span>${escapeHtml(name)}</span><b>${score}</b></li>`).join("")
       : "<li>Henüz skor yok</li>";
   }
 }
@@ -125,6 +125,11 @@ window.fetch = async function(input, init = {}) {
   const headers = new Headers(init.headers || (input instanceof Request ? input.headers : {}));
   headers.set("Authorization", "Bearer " + token);
   const bodyText = init.body || (input instanceof Request ? await input.clone().text() : "");
+  // Tekrar oynanan turlar tabloya yazılmaz: yalnızca ilk oyunun puanı geçerlidir.
+  if (await hasFirstScore(url, bodyText, headers)) {
+    return new Response(JSON.stringify({ code: "23505", message: "İlk puan zaten kayıtlı" }),
+      { status: 409, headers: { "Content-Type": "application/json" } });
+  }
   const response = await nativeFetch(input, { ...init, headers, body: bodyText });
   if (response.ok) {
     try {
@@ -140,6 +145,26 @@ window.fetch = async function(input, init = {}) {
   }
   return response;
 };
+
+async function hasFirstScore(url, bodyText, headers) {
+  try {
+    const parsed = JSON.parse(bodyText);
+    const row = Array.isArray(parsed) ? parsed[0] : parsed;
+    const base = url.split("?")[0];
+    const views = { fast_attack_leaderboard: "fast_attack_ranking", ters_kose_leaderboard: "ters_kose_best" };
+    const table = base.split("/").pop();
+    const targets = [base];
+    if (views[table]) targets.push(base.replace(table, views[table]));
+    for (const target of targets) {
+      let query = `${target}?select=username&limit=1&username=eq.${encodeURIComponent(row.username)}`;
+      if (row.puzzle) query += `&puzzle=eq.${encodeURIComponent(row.puzzle)}`;
+      if (row.topic) query += `&topic=eq.${encodeURIComponent(row.topic)}`;
+      const res = await nativeFetch(query, { headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: headers.get("Authorization") } });
+      if (res.ok && (await res.json()).length) return true;
+    }
+  } catch (_) { /* Kontrol yapılamazsa veritabanı kuralı geçerli olur. */ }
+  return false;
+}
 
 function updateDailyCountdown() {
   const now = new Date();

@@ -1,3 +1,12 @@
+// HARF-SPACE tahmin topu (tüm oyunlarda ortak görünüm)
+function footballSVG(spent, cls = "") {
+  return `<svg class="fb-ball ${cls}${spent ? " spent" : ""}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#eef4ff" stroke="#bcd6f5" stroke-width="2"/><path fill="#3b5998" d="M20 12l7.6 5.5-2.9 9h-9.4l-2.9-9zM15 2.2h10L20 7zM35.5 10l3 9.5-6.3-3zM33 33l-8 5.6.8-7zM7 33l8 5.6-.8-7zM4.5 10l-3 9.5 6.3-3z"/><path stroke="#3b5998" stroke-width="1.6" d="M20 12V7M27.6 17.5l4.6-1M24.7 26.5l1.1 5.1M15.3 26.5l-1.1 5.1M12.4 17.5l-4.6-1"/></svg>`;
+}
+// Puan tablosu sıra sütunu: madalyalar ve 4., 5. ... aynı hizada
+function rankBadge(i) {
+  return `<span class="lb-rank">${["🥇", "🥈", "🥉"][i] || `${i + 1}.`}</span>`;
+}
+
 function setGameMenu(open) {
   const menu = document.getElementById("game-menu");
   const button = document.getElementById("game-menu-toggle");
