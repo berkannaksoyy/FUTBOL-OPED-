@@ -904,7 +904,7 @@ function tickEnlerTimer() {
 }
 function renderEnlerTime() {
   const seconds = Math.ceil(enlerRound.timeLeft / 1000);
-  feEl("fe-time").textContent = seconds;
+  feEl("fe-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   feEl("fe-timefill").style.width = `${(enlerRound.timeLeft / ENLER_DURATION_MS) * 100}%`;
   feEl("fe-card").classList.toggle("low-time", seconds <= 30);
 }
@@ -1103,19 +1103,19 @@ async function loadEnlerLeaderboard() {
 }
 
 function renderEnlerLeaderboard(emptyText) {
-  const rank = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
+  const rank = rankBadge;
   const empty = cols => `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-muted)">${emptyText}</td></tr>`;
   const rows = enlerLeaderboardCache;
   // Kadrolar, oyuncu kendi turunu tamamlayınca açılır.
   const canSee = Boolean(enlerRound && enlerRound.completed);
   feEl("enler-leaderboard-body").innerHTML = rows.length ? rows.map((r, i) =>
-    `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)} ${escapeHtml(r.username)}</td><td>${r.points}</td></tr>`
+    `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)}${escapeHtml(r.username)}</td><td>${r.points}</td></tr>`
   ).join("") : empty(2);
   feEl("fe-details-body").innerHTML = rows.length ? rows.map((r, i) => {
     const name = canSee
       ? `<button type="button" class="enler-user-link" onclick="openEnlerSquadModal(${i})">${escapeHtml(r.username)}</button>`
       : escapeHtml(r.username);
-    return `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)} ${name}</td><td>${r.totalCm} cm</td><td>${r.points}</td></tr>`;
+    return `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rank(i)}${name}</td><td>${r.totalCm} cm</td><td>${r.points}</td></tr>`;
   }).join("") : empty(3);
 }
 

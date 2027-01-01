@@ -52,6 +52,7 @@ function resetTop10(user) {
   top10Over = top10Reveal = false;
   top10Deadline = 0;
   t10("top10-over").classList.add("hidden");
+  t10("top10-replay").classList.add("hidden");
   t10("top10-wrong").classList.add("hidden");
   t10("top10-feedback").textContent = "";
   t10("top10-guess-input").value = "";
@@ -69,10 +70,20 @@ function openTop10Help() {
 
 // Süre, yardım sayfası ilk kez kapatılınca başlar
 t10("top10-help").addEventListener("close", () => {
+  startTop10Clock();
+});
+
+function startTop10Clock() {
   if (top10Deadline || top10Over) return;
   top10Deadline = Date.now() + TOP10_SECONDS * 1000;
   top10Tick = setInterval(updateTop10Timer, 250);
-});
+}
+
+function replayTop10() {
+  clearTimeout(top10Flash);
+  resetTop10(top10Owner);
+  startTop10Clock();
+}
 
 function updateTop10Timer() {
   // Oturum değiştiyse eski oyunun süresi yeni kullanıcıya yazılmaz
@@ -86,7 +97,7 @@ function updateTop10Timer() {
 function renderTop10Board() {
   t10("top10-score").textContent = top10Score;
   t10("top10-found-count").textContent = top10Found.size + "/10";
-  t10("top10-balls").innerHTML = [0,1,2,3,4].map(i => `<span class="${i < top10Wrongs ? "" : "off"}">⚽</span>`).join("");
+  t10("top10-balls").innerHTML = [0,1,2,3,4].map(i => footballSVG(i >= top10Wrongs)).join("");
   t10("top10-balls").setAttribute("aria-label", top10Wrongs + " hak kaldı");
   t10("top10-slots").innerHTML = top10Players.map(p => {
     const found = top10Found.has(p.rank);
@@ -155,6 +166,7 @@ async function finishTop10() {
 
 function revealAllTop10Answers() {
   top10Reveal = true;
+  t10("top10-replay").classList.remove("hidden");
   t10("top10-over").classList.add("hidden");
   renderTop10Board();
 }
@@ -176,8 +188,8 @@ async function loadTop10Leaderboard() {
     if (!res.ok) throw new Error();
     const rows = await res.json();
     if (!rows.length) return message("Henüz puan yok. İlk sırayı sen al.");
-    short.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("");
-    long.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.found_count)}/10</td><td>${Number(r.raw_score)}</td><td>${Number(r.score)}</td></tr>`).join("");
+    short.innerHTML = rows.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("");
+    long.innerHTML = rows.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.found_count)}/10</td><td>${Number(r.raw_score)}</td><td>${Number(r.score)}</td></tr>`).join("");
   } catch (e) {
     message("Puan tablosu yüklenemedi.");
   }

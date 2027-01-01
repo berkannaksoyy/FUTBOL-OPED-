@@ -36,34 +36,12 @@ let goalTimeLeft = 0; // milisaniye
 
 const goalEl = id => document.getElementById(id);
 
-// Dolu top: gerçek futbol topu görünümü. Boş top: sadece yuvarlak çerçeve.
-function goalBall(full, i) {
-  if (!full) return '<svg class="gg-ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#4f6fae" stroke-width="2"/></svg>';
-  const patch = "M20 13.2l6.5 4.7-2.5 7.6h-8l-2.5-7.6z";
-  const edge = [0, 72, 144, 216, 288]
-    .map(a => `<path transform="rotate(${a} 20 20)" d="M15.6 2.2h8.8l1.2 4.3-5.6 3.6-5.6-3.6z"/>`).join("");
-  const seams = [0, 72, 144, 216, 288]
-    .map(a => `<path transform="rotate(${a} 20 20)" d="M20 13.200V10.100M20 10.100M14.400 6.500L8.600 10.400M25.600 6.500l5.800 3.900"/>`).join("");
-  return `<svg class="gg-ball" viewBox="0 0 40 40" aria-hidden="true">
-    <defs>
-      <radialGradient id="gg-light${i}" cx="35%" cy="30%" r="75%">
-        <stop offset="45%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/>
-      </radialGradient>
-      <clipPath id="gg-clip${i}"><circle cx="20" cy="20" r="18"/></clipPath>
-    </defs>
-    <circle cx="20" cy="20" r="18" fill="#fff"/>
-    <g clip-path="url(#gg-clip${i})">
-      <g fill="#65c92a"><path d="${patch}"/>${edge}</g>
-      <g fill="none" stroke="#3f8f1c" stroke-width="1">${seams}</g>
-    </g>
-    <circle cx="20" cy="20" r="18" fill="url(#gg-light${i})" stroke="#222" stroke-width=".8"/>
-  </svg>`;
-}
+const GOAL_REPLAY = '<button type="button" class="btn-primary replay-btn" onclick="initGoalGuessGame(true)">Tekrar Oyna</button>';
 
 function renderGoalBalls() {
   const left = GOAL_POINTS.length - goalWrong;
   const box = goalEl("goal-balls");
-  box.innerHTML = GOAL_POINTS.map((_, i) => goalBall(i < left, i)).join("");
+  box.innerHTML = GOAL_POINTS.map((_, i) => footballSVG(i >= left, "gg-ball")).join("");
   box.setAttribute("aria-label", `Kalan tahmin hakkı: ${left}`);
 }
 
@@ -112,11 +90,12 @@ function endGoalGame(title, text) {
   clearInterval(goalClock);
   setGoalLocked(true);
   showGoalOverlay("lose", `<strong>${title}</strong><span>${text}</span>
-    <button type="button" class="btn-primary" onclick="showGoalAnswer()">Cevabı Gör</button>`);
+    <button type="button" class="btn-primary" onclick="showGoalAnswer()">Cevabı Gör</button>${GOAL_REPLAY}`);
   saveGoalScore(0);
 }
 
-function initGoalGuessGame() {
+function initGoalGuessGame(isReplay) {
+  goalEl("goal-replay").classList.add("hidden");
   clearTimeout(goalFlashTimer);
   goalWrong = 0;
   goalHintCount = 0;
@@ -128,7 +107,7 @@ function initGoalGuessGame() {
   renderGoalBalls();
   renderGoalCard(false);
   loadGoalLeaderboard();
-  openGoalHelp();
+  if (!isReplay) openGoalHelp();
   startGoalClock();
 }
 
@@ -173,7 +152,7 @@ function checkGoalGuess() {
     clearInterval(goalClock);
     setGoalLocked(true);
     renderGoalCard(true);
-    showGoalOverlay("win", `<strong>TEBRİKLER !</strong><span>PUANINIZ : ${score}</span>`);
+    showGoalOverlay("win", `<strong>TEBRİKLER !</strong><span>PUANINIZ : ${score}</span>${GOAL_REPLAY}`);
     saveGoalScore(score);
     return;
   }
@@ -197,6 +176,7 @@ function checkGoalGuess() {
 function showGoalAnswer() {
   renderGoalCard(true);
   goalEl("goal-overlay").className = "kk-overlay hidden";
+  goalEl("goal-replay").classList.remove("hidden");
 }
 
 // Sadece kayıtlı kullanıcılar kaydedilir; her maçta ilk sonuç geçerlidir.
@@ -219,7 +199,7 @@ async function loadGoalLeaderboard() {
   (data || []).forEach(r => totals[r.username] = (totals[r.username] || 0) + r.score);
   const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 20);
   if (!rows.length) return message("Henüz skor yok");
-  body.innerHTML = rows.map(([name, score]) => `<tr><td>${escapeHtml(name)}</td><td>${score}</td></tr>`).join("");
+  body.innerHTML = rows.map(([name, score], i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(name)}</td><td>${score}</td></tr>`).join("");
 }
 
 document.getElementById("goal-input").addEventListener("keydown", e => {

@@ -33,21 +33,53 @@ let careerFlashTimer = null;
 
 const careerEl = id => document.getElementById(id);
 
-function careerBall(full) {
-  const inside = full
-    ? '<path d="M20 12l7.600 5.500-2.900 9h-9.400l-2.900-9z" fill="#0b1c40"/><path d="M20 12V3M27.600 17.500l8.600-2.800M24.700 26.500l5.300 7.300M15.300 26.500L10 33.800M12.400 17.500l-8.600-2.800" stroke="#0b1c40" stroke-width="2" fill="none"/>'
-    : "";
-  return `<svg class="kk-ball${full ? "" : " empty"}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${inside}</svg>`;
+const CAREER_SECONDS = 120;
+let careerClock = null;
+let careerTimeLeft = 0; // milisaniye
+const CAREER_REPLAY = '<button type="button" class="btn-primary replay-btn" onclick="initCareerGame(true)">Tekrar Oyna</button>';
+
+function renderCareerTime() {
+  const seconds = Math.ceil(careerTimeLeft / 1000);
+  careerEl("career-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  careerEl("career-timefill").style.width = `${careerTimeLeft / (CAREER_SECONDS * 10)}%`;
+  careerEl("career-stats").classList.toggle("low-time", seconds <= 30);
+}
+
+// Süre; nasıl oynanır penceresi açıkken ve "yanlış" uyarısı sırasında durur.
+function startCareerClock() {
+  clearInterval(careerClock);
+  careerTimeLeft = CAREER_SECONDS * 1000;
+  renderCareerTime();
+  let last = Date.now();
+  careerClock = setInterval(() => {
+    const now = Date.now();
+    const passed = now - last;
+    last = now;
+    if (careerOver || careerEl("game-career").classList.contains("hidden")) return clearInterval(careerClock);
+    if (careerEl("career-help").open || careerEl("career-input").disabled) return;
+    careerTimeLeft = Math.max(0, careerTimeLeft - passed);
+    renderCareerTime();
+    if (!careerTimeLeft) endCareerLost("SÜRE DOLDU !", "Tahmin süreniz bitti.");
+  }, 200);
+}
+
+function endCareerLost(title, text) {
+  careerOver = true;
+  clearInterval(careerClock);
+  setCareerLocked(true);
+  showCareerOverlay("lose", `<strong>${title}</strong><span>${text}</span>
+    <button type="button" class="btn-primary" onclick="showCareerAnswer()">Cevabı Gör</button>${CAREER_REPLAY}`);
+  saveCareerScore(0);
 }
 
 function renderCareerBalls() {
   const left = CAREER_POINTS.length - careerWrong;
   const box = careerEl("career-balls");
-  box.innerHTML = CAREER_POINTS.map((_, i) => careerBall(i < left)).join("");
+  box.innerHTML = CAREER_POINTS.map((_, i) => footballSVG(i >= left, "kk-ball")).join("");
   box.setAttribute("aria-label", `Kalan tahmin hakkı: ${left}`);
 }
 
-function initCareerGame() {
+function initCareerGame(isReplay) {
   clearTimeout(careerFlashTimer);
   careerPlayer = careerPlayers[0];
   careerWrong = 0;
@@ -63,7 +95,8 @@ function initCareerGame() {
   setCareerLocked(false);
   renderCareerBalls();
   loadCareerLeaderboard();
-  openCareerHelp();
+  if (!isReplay) openCareerHelp();
+  startCareerClock();
 }
 
 function openCareerHelp() {
@@ -104,8 +137,9 @@ function checkCareerGuess() {
   if (answers.includes(guess)) {
     const score = Math.max(0, CAREER_POINTS[careerWrong] - revealedHintsCount * CAREER_HINT_COST);
     careerOver = true;
+    clearInterval(careerClock);
     setCareerLocked(true);
-    showCareerOverlay("win", `<strong>TEBRİKLER !</strong><span>PUANINIZ : ${score}</span>`);
+    showCareerOverlay("win", `<strong>TEBRİKLER !</strong><span>PUANINIZ : ${score}</span>${CAREER_REPLAY}`);
     saveCareerScore(score);
     return;
   }
@@ -122,15 +156,12 @@ function checkCareerGuess() {
       setCareerLocked(false);
     }, 2000);
   } else {
-    careerOver = true;
-    showCareerOverlay("lose", `<strong>YANLIŞ CEVAP !</strong><span>Tahmin haklarınız bitti.</span>
-      <button type="button" class="btn-primary" onclick="showCareerAnswer()">Cevabı Gör</button>`);
-    saveCareerScore(0);
+    endCareerLost("YANLIŞ CEVAP !", "Tahmin haklarınız bitti.");
   }
 }
 
 function showCareerAnswer() {
-  showCareerOverlay("win", `<span>Doğru cevap</span><strong>${careerPlayer.name}</strong>`);
+  showCareerOverlay("win", `<span>Doğru cevap</span><strong>${careerPlayer.name}</strong>${CAREER_REPLAY}`);
 }
 
 // Sadece kayıtlı kullanıcılar kaydedilir; her soruda ilk sonuç geçerlidir.
@@ -153,7 +184,7 @@ async function loadCareerLeaderboard() {
   (data || []).forEach(r => totals[r.username] = (totals[r.username] || 0) + r.score);
   const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 20);
   if (!rows.length) return message("Henüz skor yok");
-  body.innerHTML = rows.map(([name, score]) => `<tr><td>${escapeHtml(name)}</td><td>${score}</td></tr>`).join("");
+  body.innerHTML = rows.map(([name, score], i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(name)}</td><td>${score}</td></tr>`).join("");
 }
 
 document.getElementById("career-input").addEventListener("keydown", e => {

@@ -171,6 +171,15 @@ function startFastAttack() {
   fastEl("fast-guess-input").focus();
 }
 
+// "+5 sn" sürenin yanında 1,5 saniyede uçar.
+function flyFastBonus() {
+  const fly = document.createElement("span");
+  fly.className = "ha-fly";
+  fly.textContent = "+5 sn";
+  fly.addEventListener("animationend", () => fly.remove());
+  document.querySelector("#game-fast .ha-time").appendChild(fly);
+}
+
 function submitFastGuess() {
   if (fastState === "idle") startFastAttack();
   if (fastState !== "running") return;
@@ -195,6 +204,7 @@ function submitFastGuess() {
     fastFound.unshift(match.display);
     fastScore += 10;
     fastEndTimestamp += 5000;
+    flyFastBonus();
     fastMaxSeconds = Math.max(fastMaxSeconds, fastSecondsLeft());
     setFastFeedback("");
   } else {
@@ -261,8 +271,8 @@ async function refreshFastLeaderboard() {
     if (!res.ok) throw new Error("read");
     const rows = await res.json();
     body.innerHTML = rows.length
-      ? rows.map((r, i) => `<tr class="${currentPlayer && r.username === currentPlayer.username ? "me" : ""}">
-          <td><span class="ha-rank">${i + 1}</span>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
+      ? rows.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}">
+          <td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
       : message("Henüz puan yok. İlk sırayı sen al!");
   } catch (_) {
     body.innerHTML = message("Puan tablosu şu an yüklenemedi.");

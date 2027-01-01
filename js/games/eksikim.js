@@ -16,14 +16,6 @@ const KD_PLAYERS = [
 const KD_SECONDS = 120;
 let kd = null;
 
-// Lacivert-beyaz top (gönderilen görseldeki gibi).
-const KD_BALL = `<svg class="kd-ball" viewBox="0 0 40 40" aria-hidden="true">
-  <circle cx="20" cy="20" r="19.3" fill="#f0f1f4"/>
-  <path fill="#335a9e" d="M17 11L25.5 8 31.3 15 27.3 20.7 17.3 19.3zM3.5 21.5L11.7 24 12.3 30 7.5 34.3Q2 29 .8 22zM11.5 2.3V7.7L2.6 12.3Q4.8 5.5 11.5 2.3zM23 .9L27.8 2.2 25.5 8zM27.5 29L34 30.3Q30 37.5 22.5 39.2L20.8 34.4zM34.8 7.5Q39.6 14 39.2 22.5L36.8 15.8z"/>
-  <path fill="#bfe6f5" d="M7.5 34.3L12.3 30 20.8 34.4 22.5 39.2Q14 40.3 7.5 34.3z"/>
-  <path fill="none" stroke="#0f2149" stroke-width="1.1" stroke-linecap="round" d="M11.5 7.7L17 11M25.5 8L27.2 3.3M31.3 15L37 16M27.3 20.7L28.6 29M17.3 19.3L11.7 24M12.3 30L20.8 34.4M3.3 13.5V21.5"/>
-</svg>`;
-
 // Süre halkasının rengi: yeşil, 20 sn kala turuncu, 10 sn kala kırmızı.
 // ratio: kalan sürenin oranı (1 = dolu halka, 0 = boş).
 function paintKdTimer(left, ratio = left / KD_SECONDS) {
@@ -91,7 +83,7 @@ function renderKd() {
       <svg viewBox="0 0 140 125"><path d="M45 3Q70 25 95 3L132 24L138 62L108 68V122H32V68L2 62L8 24Z"/><text x="70" y="78">${mark}</text></svg>
       <em>${hidden ? p.role : p.name}</em></${tag}>`;
   }).join("");
-  kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => `<span class="${i < kd.lives ? "" : "off"}">${KD_BALL}</span>`).join("");
+  kdEl("kd-balls").innerHTML = [0, 1, 2].map(i => footballSVG(i >= kd.lives, "kd-ball")).join("");
   kdEl("kd-balls").setAttribute("aria-label", `Kalan tahmin hakkı: ${kd.lives}`);
   const locked = kd.phase !== "playing" || kd.pausedAt > 0 || kd.lives <= 0 || kd.selected === null;
   kdEl("kd-input").disabled = locked;
@@ -213,6 +205,12 @@ function showKdResult() {
   if (!kdEl("kd-end").open) kdEl("kd-end").showModal();
 }
 
+function replayKd() {
+  kdEl("kd-end").close();
+  resetKd();
+  startKdTimer();
+}
+
 function revealKdAnswers() {
   kd.revealed = true;
   kdEl("kd-end").close();
@@ -228,7 +226,7 @@ async function loadKdBoard() {
     if (!res.ok) throw new Error(res.status);
     const rows = await res.json();
     body.innerHTML = rows.length
-      ? rows.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
+      ? rows.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
       : message("Henüz puan yok.");
   } catch (e) {
     body.innerHTML = message("Puan tablosu yüklenemedi.");

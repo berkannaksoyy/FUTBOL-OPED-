@@ -243,7 +243,7 @@ async function refreshQuizLeaderboard() {
     if (!res.ok) throw new Error("read");
     const rows = await res.json();
     body.innerHTML = rows.length
-      ? rows.map((r, i) => `<tr class="${currentPlayer && r.username === currentPlayer.username ? "me" : ""}"><td><span class="ha-rank">${i + 1}</span>${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
+      ? rows.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.score)}</td></tr>`).join("")
       : message("Henüz puan yok. İlk sırayı sen al!");
   } catch (_) {
     body.innerHTML = message("Puan tablosu şu an yüklenemedi.");

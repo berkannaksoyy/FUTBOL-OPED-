@@ -309,7 +309,7 @@ async function saveIkilemScore() {
 async function loadIkilemLeaderboard() {
   await saveIkilemScore();
   const tbody = ikEl("ikilem-leaderboard-body");
-  const message = text => `<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">${text}</td></tr>`;
+  const message = text => `<tr><td colspan="2" style="text-align:center;color:var(--text-muted)">${text}</td></tr>`;
   try {
     const res = await fetch(`${ikilemEndpoint()}?select=username,score&order=score.desc,created_at.asc`, {
       headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
@@ -321,7 +321,7 @@ async function loadIkilemLeaderboard() {
       ikRound.replay = true;
     }
     tbody.innerHTML = rows.length ? rows.map((row, i) =>
-      `<tr class="${i === 0 ? "rank-1" : ""}"><td><span class="ik-rank">${i + 1}</span></td><td>${escapeHtml(row.username)}</td><td>${Number(row.score)}</td></tr>`
+      `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(row.username)}</td><td>${Number(row.score)}</td></tr>`
     ).join("") : message("Henüz puan yok. İlk sırayı sen al!");
   } catch (e) {
     tbody.innerHTML = message("Puan tablosu yüklenemedi.");

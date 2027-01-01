@@ -198,7 +198,7 @@ async function loadTersKoseLeaderboard() {
     if (!res.ok) throw new Error(res.status);
     const rows = await res.json();
     tbody.innerHTML = rows.length ? rows.map((row, i) =>
-      `<tr class="${i === 0 ? "rank-1" : ""}"><td>${["🥇", "🥈", "🥉"][i] || `${i + 1}.`} ${escapeHtml(row.username)}</td><td>${Number(row.score)}</td></tr>`
+      `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(row.username)}</td><td>${Number(row.score)}</td></tr>`
     ).join("") : message("Henüz puan yok. İlk sırayı sen al!");
   } catch (e) {
     tbody.innerHTML = message("Puan tablosu yüklenemedi.");

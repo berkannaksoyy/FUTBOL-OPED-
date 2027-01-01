@@ -158,6 +158,16 @@ function finishClosestGame() {
   saveClosestScore(result);
 }
 
+function replayClosestGame() {
+  stopClosestTimer();
+  closestCurrentQIdx = 0;
+  closestUserGuesses = [];
+  closestStarted = true;
+  closestEl("closest-finished-step").classList.add("hidden");
+  closestEl("closest-question-step").classList.remove("hidden");
+  renderClosestQuestion();
+}
+
 function toggleClosestAnswers() {
   const hidden = closestEl("closest-answers").classList.toggle("hidden");
   closestEl("closest-answers-btn").textContent = hidden ? "Cevapları Gör" : "Cevapları Gizle";
@@ -204,8 +214,8 @@ async function loadClosestLeaderboard() {
     .limit(20);
   if (error) return message("Puan tablosu şu an yüklenemiyor.");
   if (!data.length) return message("Henüz skor yok");
-  body.innerHTML = data.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${r.score}</td></tr>`).join("");
-  details.innerHTML = data.map(r => `<tr><td>${escapeHtml(r.username)}</td><td>${Number(r.avg_diff)}</td><td>${r.score}</td><td>${r.exact_hits} / ${closestQuestions.length}</td></tr>`).join("");
+  body.innerHTML = data.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${r.score}</td></tr>`).join("");
+  details.innerHTML = data.map((r, i) => `<tr class="${i === 0 ? "rank-1" : ""}"><td>${rankBadge(i)}${escapeHtml(r.username)}</td><td>${Number(r.avg_diff)}</td><td>${r.score}</td><td>${r.exact_hits} / ${closestQuestions.length}</td></tr>`).join("");
 }
 
 closestEl("closest-answer-input").addEventListener("keydown", e => {
