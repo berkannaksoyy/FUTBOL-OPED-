@@ -16,19 +16,20 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/career.css">
-<link rel="stylesheet" href="css/goalguess.css">
-<link rel="stylesheet" href="css/closest.css">
-<link rel="stylesheet" href="css/top10.css">
-<link rel="stylesheet" href="css/kadroloji.css">
-<link rel="stylesheet" href="css/fast.css?v=2">
-<link rel="stylesheet" href="css/quiz.css">
-<link rel="stylesheet" href="css/harfspace.css?v=2">
-<link rel="stylesheet" href="css/enler.css">
-<link rel="stylesheet" href="css/terskose.css">
-<link rel="stylesheet" href="css/logomotif.css?v=2">
-<link rel="stylesheet" href="css/ikilem.css">
+<link rel="stylesheet" href="css/style.css?v=20270101">
+<link rel="stylesheet" href="css/career.css?v=20270101">
+<link rel="stylesheet" href="css/goalguess.css?v=20270101">
+<link rel="stylesheet" href="css/closest.css?v=20270101">
+<link rel="stylesheet" href="css/top10.css?v=20270101">
+<link rel="stylesheet" href="css/kadroloji.css?v=20270101">
+<link rel="stylesheet" href="css/fast.css?v=20270101">
+<link rel="stylesheet" href="css/quiz.css?v=20270101">
+<link rel="stylesheet" href="css/harfspace.css?v=20270101">
+<link rel="stylesheet" href="css/enler.css?v=20270101">
+<link rel="stylesheet" href="css/terskose.css?v=20270101">
+<link rel="stylesheet" href="css/logomotif.css?v=20270101">
+<link rel="stylesheet" href="css/ikilem.css?v=20270101">
+<link rel="stylesheet" href="css/design.css?v=20270101">
 
 
 </head>
@@ -351,7 +352,11 @@
 </div>
 </div>
 
-<div class="kk-balls" id="career-balls" role="img"></div>
+<div class="kk-stats" id="career-stats">
+<div><small>TAHMİN</small><div class="kk-balls" id="career-balls" role="img"></div></div>
+<div><small>SÜRE</small><strong id="career-time">2:00</strong></div>
+</div>
+<div class="kk-timebar"><i id="career-timefill"></i></div>
 
 <div class="kk-stage">
 <div class="career-timeline" id="career-timeline"></div>
@@ -366,9 +371,9 @@
 <button class="btn-secondary" id="hint-btn" onclick="revealCareerHint()">İpucu Al (-10 Puan)</button>
 </div>
 
-<div class="kk-board">
-<h3>Puan Tablosu</h3>
-<table>
+<div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
 <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
 <tbody id="career-leaderboard"></tbody>
 </table>
@@ -379,6 +384,7 @@
 <h3 id="career-help-title">Nasıl Oynanır?</h3>
 <p>Ekranda verilen kronolojik kulüp geçmişine ve yıllara bakarak hangi futbolcunun kariyeri olduğunu bulmaya çalış!</p>
 <p>Kulüp duraklarını incele, futbolcunun adını kutucuğa yaz ve <b>Tahmin Et</b> butonuna bas.</p>
+<p>Doğru futbolcuyu bulmak için 2 dakikan var.</p>
 <p>Takıldığın sorularda ipucu kullanabilirsin. Alınan her ipucu mevcut puanından <b>-10 puan</b> düşürür.</p>
 <h4>Puanlama Sistemi</h4>
 <ul>
@@ -407,19 +413,20 @@
     <div class="gg-card" id="goal-scoreboard"></div>
     <div class="kk-overlay hidden" id="goal-overlay" aria-live="assertive"></div>
   </div>
+  <button type="button" class="btn-primary replay-btn hidden" id="goal-replay" onclick="initGoalGuessGame(true)">Tekrar Oyna</button>
   <div class="hints-box" id="goal-hints"></div>
   <div class="guess-controls">
     <input type="text" id="goal-input" placeholder="Buraya yazınız…" autocomplete="off" />
     <button class="btn-primary" id="goal-guess-btn" onclick="checkGoalGuess()">Tahmin Et</button>
     <button class="btn-secondary" id="goal-hint-btn" onclick="revealGoalHint()">İpucu Al (-10 Puan)</button>
   </div>
-  <div class="kk-board">
-    <h3>Puan Tablosu</h3>
-    <table>
-      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-      <tbody id="goal-leaderboard"></tbody>
-    </table>
-  </div>
+  <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="goal-leaderboard"></tbody>
+</table>
+</div>
   <dialog class="kk-help" id="goal-help">
     <button type="button" class="kk-close" onclick="closeGoalHelp()" aria-label="Kapat">✕</button>
     <h3>Nasıl Oynanır?</h3>
@@ -477,14 +484,12 @@
 <p class="yk-note" id="closest-save-note" aria-live="polite"></p>
 <button type="button" class="btn-primary yk-wide" id="closest-answers-btn" onclick="toggleClosestAnswers()">Cevapları Gör</button>
 <ol class="yk-answers hidden" id="closest-answers"></ol>
+<button type="button" class="btn-primary replay-btn" onclick="replayClosestGame()">Tekrar Oyna</button>
 </div>
 
-<div class="kk-board">
-<div class="kk-title yk-title">
-<h3>Puan Tablosu</h3>
-<button type="button" class="kk-info" aria-label="Detaylı puan tablosu" onclick="openClosestDetails()">i</button>
-</div>
-<table>
+<div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU <button type="button" class="fe-info" onclick="openClosestDetails()" aria-label="Detaylı puan tablosu">i</button></div>
+<table class="leaderboard-table">
 <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
 <tbody id="closest-leaderboard-body"></tbody>
 </table>
@@ -516,7 +521,7 @@
 <button type="button" class="kk-close" aria-label="Kapat" onclick="closeClosestDialog('closest-details')">✕</button>
 <h3 id="closest-details-title">Detaylı Puan Tablosu</h3>
 <div class="yk-scroll">
-<table>
+<table class="leaderboard-table">
 <thead><tr><th>Kullanıcı Adı</th><th>Sapma</th><th>Puan</th><th>Tam İsabet</th></tr></thead>
 <tbody id="closest-details-body"></tbody>
 </table>
@@ -549,17 +554,22 @@
 <p><b id="top10-over-found"></b> bildin, <b id="top10-over-score"></b> puan</p>
 <small id="top10-summary"></small>
 <button type="button" class="btn-primary" onclick="revealAllTop10Answers()">Cevapları Gör</button>
+<button type="button" class="btn-primary replay-btn" onclick="replayTop10()">Tekrar Oyna</button>
 </div></div>
 </div>
+<button type="button" class="btn-primary replay-btn hidden" id="top10-replay" onclick="replayTop10()">Tekrar Oyna</button>
 <div class="t10-controls">
 <input type="text" id="top10-guess-input" placeholder="Buraya yazınız…" autocomplete="off">
 <button type="button" class="btn-primary" id="top10-guess-btn" onclick="submitTop10Guess()">Tahmin Et</button>
 </div>
 <div id="top10-feedback" aria-live="polite"></div>
 </div>
-<div class="leaderboard-card">
-<div class="leaderboard-title"><span class="t10-title">Puan Tablosu <button type="button" class="t10-i" onclick="document.getElementById('top10-detail').showModal()" aria-label="Detaylı puan tablosu">i</button></span></div>
-<table class="t10-table"><thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead><tbody id="top10-leaderboard-body"></tbody></table>
+<div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU <button type="button" class="fe-info" onclick="document.getElementById('top10-detail').showModal()" aria-label="Detaylı puan tablosu">i</button></div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="top10-leaderboard-body"></tbody>
+</table>
 </div>
 <dialog id="top10-help" class="t10-dialog">
 <button type="button" class="t10-x" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
@@ -577,7 +587,7 @@
 <dialog id="top10-detail" class="t10-dialog">
 <button type="button" class="t10-x" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
 <h3>Detaylı puan tablosu</h3>
-<table class="t10-table"><thead><tr><th>Kullanıcı Adı</th><th>Bildiği</th><th>Oyun puanı</th><th>Puan</th></tr></thead><tbody id="top10-detail-body"></tbody></table>
+<table class="leaderboard-table"><thead><tr><th>Kullanıcı Adı</th><th>Bulunan</th><th>Oyun puanı</th><th>Puan</th></tr></thead><tbody id="top10-detail-body"></tbody></table>
 </dialog>
 </section>
 
@@ -614,13 +624,13 @@
     <button type="button" class="kd-guess" id="kd-guess" onclick="submitKdGuess()">Tahmin Et</button>
   </div>
   <button type="button" class="kd-finish" id="kd-finish" onclick="kdFinishClick()">Oyunu Bitir ve Kaydet</button>
-  <div class="kd-board">
-    <h3>Puan Tablosu</h3>
-    <table>
-      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-      <tbody id="kd-rows"></tbody>
-    </table>
-  </div>
+  <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="kd-rows"></tbody>
+</table>
+</div>
 
   <dialog class="kd-dialog" id="kd-help">
     <button type="button" class="kd-x" onclick="this.closest('dialog').close()" aria-label="Kapat">✕</button>
@@ -645,6 +655,7 @@
     <div class="kd-result" id="kd-end-result"></div>
     <p id="kd-end-note"></p>
     <button type="button" class="kd-guess" onclick="revealKdAnswers()">Cevapları Gör</button>
+    <button type="button" class="btn-primary replay-btn" onclick="replayKd()">Tekrar Oyna</button>
   </dialog>
 </section>
 <!-- OYUN 6: HIZLI ATAK -->
@@ -694,18 +705,18 @@
     <p class="ha-note" id="fast-save-note"></p>
     <div class="ha-actions">
       <button type="button" class="btn-primary" id="fast-reveal-btn" onclick="toggleFastAllAnswers()">Cevapları Gör</button>
-      <button type="button" class="btn-secondary" onclick="resetFastAttack()">Tekrar Oyna</button>
+      <button type="button" class="btn-primary replay-btn" onclick="resetFastAttack()">Tekrar Oyna</button>
     </div>
     <ul id="fast-all-grid" class="ha-grid ha-all hidden"></ul>
   </div>
 
-  <div class="ha-board">
-    <h3>Puan Tablosu</h3>
-    <table>
-      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-      <tbody id="fast-leaderboard-body"></tbody>
-    </table>
-  </div>
+  <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="fast-leaderboard-body"></tbody>
+</table>
+</div>
 </section>
 
 <!-- OYUN 7: QUİZBALL -->
@@ -744,17 +755,17 @@
     <p class="qb-note" id="quiz-save-note"></p>
     <div class="qb-actions">
       <button type="button" class="btn-primary" id="quiz-reveal-btn" onclick="toggleQuizAnswers()">Cevapları Gör</button>
-      <button type="button" class="btn-secondary" onclick="replayQuiz()">Tekrar Oyna</button>
+      <button type="button" class="btn-primary replay-btn" onclick="replayQuiz()">Tekrar Oyna</button>
     </div>
     <ol id="quiz-answers" class="qb-answers hidden"></ol>
   </div>
-  <div class="qb-board">
-    <h3>Puan Tablosu</h3>
-    <table>
-      <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-      <tbody id="quiz-leaderboard-body"></tbody>
-    </table>
-  </div>
+  <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="quiz-leaderboard-body"></tbody>
+</table>
+</div>
 </section>
 
 
@@ -780,24 +791,26 @@
       <div id="wordle-keyboard" class="hs-keyboard"></div>
 
       <div id="hs-result" class="hs-result hidden" aria-live="polite">
+        <div class="hs-result-card">
         <h3 id="hs-result-title"></h3>
         <p class="hs-result-text" id="hs-result-text"></p>
         <p class="hs-result-note" id="hs-result-note"></p>
         <p class="hs-answer hidden" id="hs-answer"></p>
         <div class="hs-actions">
           <button type="button" class="btn-primary hidden" id="hs-reveal-btn" onclick="toggleWordleAnswer()">CEVABI GÖR</button>
-          <button type="button" class="hs-secondary" onclick="replayWordle()">Tekrar Oyna</button>
+          <button type="button" class="btn-primary replay-btn" onclick="replayWordle()">Tekrar Oyna</button>
+        </div>
         </div>
       </div>
     </div>
 
-    <div class="leaderboard-card hs-board-table">
-      <div class="leaderboard-title">PUAN TABLOSU</div>
-      <table class="leaderboard-table">
-        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-        <tbody id="wordle-leaderboard-body"></tbody>
-      </table>
-    </div>
+    <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="wordle-leaderboard-body"></tbody>
+</table>
+</div>
   </div>
 
   <dialog id="hs-help" class="hs-help" aria-labelledby="hs-help-title">
@@ -837,7 +850,7 @@
     <div class="fe-card" id="fe-card">
       <p class="fe-topic">2000 sonrası Türkiyede oynamış oyunculardan en kısa takımı oluşturun</p>
       <div class="fe-stats">
-        <div><small>SÜRE</small><strong id="fe-time">180</strong></div>
+        <div><small>SÜRE</small><strong id="fe-time">3:00</strong></div>
         <div><small>TOPLAM</small><strong id="fe-total">0 cm</strong></div>
       </div>
       <div class="fe-timebar"><i id="fe-timefill"></i></div>
@@ -857,17 +870,17 @@
         <h3 id="fe-result-title"></h3>
         <p id="fe-result-text"></p>
         <p class="fe-note" id="fe-note"></p>
-        <button type="button" class="fe-secondary" onclick="replayEnler()">Tekrar Oyna</button>
+        <button type="button" class="btn-primary replay-btn" onclick="replayEnler()">Tekrar Oyna</button>
       </div>
     </div>
 
-    <div class="leaderboard-card fe-table">
-      <div class="leaderboard-title">PUAN TABLOSU <button type="button" class="fe-info" onclick="openEnlerDetails()" aria-label="Detaylı puan tablosu">i</button></div>
-      <table class="leaderboard-table">
-        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-        <tbody id="enler-leaderboard-body"></tbody>
-      </table>
-    </div>
+    <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU <button type="button" class="fe-info" onclick="openEnlerDetails()" aria-label="Detaylı puan tablosu">i</button></div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="enler-leaderboard-body"></tbody>
+</table>
+</div>
   </div>
 
   <dialog id="fe-help" class="fe-dialog" aria-labelledby="fe-help-title">
@@ -943,17 +956,17 @@
         <h3>SERİ TAMAMLANDI!</h3>
         <p>TOPLAM PUAN : <strong id="tk-total">0</strong></p>
         <p class="tkn-note" id="tk-note"></p>
-        <button type="button" class="tkn-secondary" onclick="replayTersKose()">Tekrar Oyna</button>
+        <button type="button" class="btn-primary replay-btn" onclick="replayTersKose()">Tekrar Oyna</button>
       </div>
     </div>
 
-    <div class="leaderboard-card tkn-table">
-      <div class="leaderboard-title">PUAN TABLOSU</div>
-      <table class="leaderboard-table">
-        <thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-        <tbody id="tk-leaderboard-body"></tbody>
-      </table>
-    </div>
+    <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="tk-leaderboard-body"></tbody>
+</table>
+</div>
   </div>
 
   <dialog id="tk-help" class="tkn-dialog" aria-labelledby="tk-help-title">
@@ -999,17 +1012,17 @@
         <p id="lg-answer"></p>
         <p id="lg-note"></p>
         <button type="button" class="btn-primary hidden" id="lg-reveal" onclick="toggleLogomotifAnswer()">CEVABI GÖR</button>
-        <button type="button" class="btn-primary" onclick="replayLogomotif()">Tekrar Oyna</button>
+        <button type="button" class="btn-primary replay-btn" onclick="replayLogomotif()">Tekrar Oyna</button>
       </div>
     </div>
 
-    <div class="leaderboard-card lg-table">
-      <div class="leaderboard-title">Puan Tablosu</div>
-      <table class="leaderboard-table">
-        <thead><tr><th></th><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-        <tbody id="lm-leaderboard-body"></tbody>
-      </table>
-    </div>
+    <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="lm-leaderboard-body"></tbody>
+</table>
+</div>
   </div>
 
   <dialog id="lg-help" class="lg-dialog" aria-labelledby="lg-help-title">
@@ -1062,17 +1075,17 @@
         <p>TOPLAM PUAN : <strong id="ik-total">0</strong></p>
         <p class="ik-small" id="ik-correct"></p>
         <p class="ik-small" id="ik-note"></p>
-        <button type="button" class="btn-primary" onclick="replayIkilem()">Tekrar Oyna</button>
+        <button type="button" class="btn-primary replay-btn" onclick="replayIkilem()">Tekrar Oyna</button>
       </div>
     </div>
 
-    <div class="leaderboard-card ik-table">
-      <div class="leaderboard-title">Puan Tablosu</div>
-      <table class="leaderboard-table">
-        <thead><tr><th></th><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
-        <tbody id="ikilem-leaderboard-body"></tbody>
-      </table>
-    </div>
+    <div class="leaderboard-card lb">
+<div class="leaderboard-title">PUAN TABLOSU</div>
+<table class="leaderboard-table">
+<thead><tr><th>Kullanıcı Adı</th><th>Puan</th></tr></thead>
+<tbody id="ikilem-leaderboard-body"></tbody>
+</table>
+</div>
   </div>
   <div id="ik-fly" class="ik-fly hidden" aria-hidden="true">+10</div>
 
@@ -1136,21 +1149,21 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="js/config.js"></script>
-<script defer src="js/auth.js"></script>
-<script defer src="js/router.js"></script>
-<script defer src="js/games/career.js"></script>
-<script defer src="js/games/goalguess.js"></script>
-<script defer src="js/games/closest.js"></script>
-<script defer src="js/games/top10.js"></script>
-<script defer src="js/games/eksikim.js?v=2"></script>
-<script defer src="js/games/fast.js?v=4"></script>
-<script defer src="js/games/quiz.js?v=2"></script>
-<script defer src="js/games/wordle.js?v=3"></script>
-<script defer src="js/games/enler.js?v=3"></script>
-<script defer src="js/games/terskose.js?v=3"></script>
-<script defer src="js/games/logomotif.js?v=7"></script>
-<script defer src="js/games/ikilem.js?v=2"></script>
+<script defer src="js/config.js?v=20270101"></script>
+<script defer src="js/auth.js?v=20270101"></script>
+<script defer src="js/router.js?v=20270101"></script>
+<script defer src="js/games/career.js?v=20270101"></script>
+<script defer src="js/games/goalguess.js?v=20270101"></script>
+<script defer src="js/games/closest.js?v=20270101"></script>
+<script defer src="js/games/top10.js?v=20270101"></script>
+<script defer src="js/games/eksikim.js?v=20270101"></script>
+<script defer src="js/games/fast.js?v=20270101"></script>
+<script defer src="js/games/quiz.js?v=20270101"></script>
+<script defer src="js/games/wordle.js?v=20270101"></script>
+<script defer src="js/games/enler.js?v=20270101"></script>
+<script defer src="js/games/terskose.js?v=20270101"></script>
+<script defer src="js/games/logomotif.js?v=20270101"></script>
+<script defer src="js/games/ikilem.js?v=20270101"></script>
 
   
 
