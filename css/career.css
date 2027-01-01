@@ -4,8 +4,6 @@
 .kk-info{width:26px;height:26px;border-radius:50%;border:1.5px solid #86efac;background:#1d2e66;color:#86efac;font:italic 800 15px Georgia,serif;cursor:pointer;flex:none}
 .kk-balls{display:flex;justify-content:center;gap:14px;margin:16px 0}
 .kk-ball{width:38px;height:38px}
-.kk-ball circle{fill:#fffbeb;stroke:#65c92a;stroke-width:2.5}
-.kk-ball.empty circle{fill:none;stroke:#4f6fae}
 .kk-stage{position:relative;margin-bottom:18px}
 #game-career .career-timeline{flex-direction:column;flex-wrap:nowrap;gap:8px;margin:0;min-height:260px}
 #game-career .club-step{width:100%;max-width:340px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,#222e63,#16224b);border:1px solid rgba(101,201,42,.4)}

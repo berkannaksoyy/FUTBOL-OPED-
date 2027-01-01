@@ -1,0 +1,112 @@
+/* Ortak tasarım katmanı: diğer stillerden sonra yüklenir. */
+
+/* Dikey mod: menü düğmesi logo ile aynı satırda, solunda */
+@media (max-width:700px){
+  header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;column-gap:6px}
+  header .menu-toggle{position:static;grid-column:1;grid-row:1;align-self:center;justify-self:start}
+  header .header-left{grid-column:2;grid-row:1}
+  header .header-actions{grid-column:1 / -1;grid-row:2}
+  header .header-actions:not(:has(button:not(.hidden))){display:none}
+}
+
+/* Oyun adları: Kimin Kariyeri başlığıyla aynı */
+.game-panel .panel-header h2,.game-panel .t10-title h2,.game-panel .kd-title h2,.game-panel .ha-title h2,.game-panel .qb-title h2,
+.game-panel .hs-head h2,.game-panel .fe-head h2,.game-panel .tkn-head h2,.game-panel .lg-head h2,.game-panel .ik-head h2{
+  font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:700;font-style:normal;letter-spacing:normal;color:var(--text-main)}
+.game-panel .ha-title,.game-panel .qb-title{padding-left:0}
+.game-panel .kd-title{display:flex;justify-content:center;gap:10px}
+.game-panel .kd-title span{display:none}
+
+/* i düğmeleri: italik */
+.game-panel .kk-info,.game-panel .t10-i,.game-panel .kd-i,.game-panel .ha-info,.game-panel .qb-info,.game-panel .hs-info,
+.game-panel .fe-info,.game-panel .tkn-info,.game-panel .lg-info,.game-panel .ik-info{
+  flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #86efac;background:#1d2e66;color:#86efac;
+  font:italic 800 15px Georgia,serif;letter-spacing:0;cursor:pointer}
+
+/* Tahmin topları */
+.fb-ball.spent,.hs-ball.spent,.lg-ball.spent{opacity:.2;filter:grayscale(.6)}
+.fb-ball{transition:opacity .4s,filter .4s}
+.t10-balls .fb-ball{width:24px;height:24px}
+.tk-shot.save{opacity:1}
+.tk-shot.save svg{opacity:.2;filter:grayscale(.6)}
+
+/* Kimin Kariyeri: toplar | süre */
+.kk-stats{display:grid;grid-template-columns:1.6fr 1fr;max-width:420px;margin:0 auto;text-align:center}
+.kk-stats>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.kk-stats>div+div{border-left:1px solid #2f4a86}
+.kk-stats small{color:#b9c6e4;font-size:.7rem;font-weight:700;letter-spacing:3px}
+.kk-stats .kk-balls{margin:0;gap:10px;min-height:38px;align-items:center}
+.kk-stats strong{color:#a7f3b4;font-size:1.9rem;line-height:38px;font-variant-numeric:tabular-nums}
+.kk-stats.low-time strong{color:#fca5a5}
+.kk-timebar{max-width:420px;height:8px;margin:12px auto 16px;border-radius:4px;background:#334a85;overflow:hidden}
+.kk-timebar i{display:block;width:100%;height:100%;background:#7ed63a;transition:width .2s linear}
+.kk-stats.low-time+.kk-timebar i{background:#ef4444}
+#game-career .kk-stage{min-height:330px}
+
+/* Tekrar Oyna: Logomotif düğmesi */
+.game-panel .btn-primary.replay-btn{width:100%;max-width:none;min-height:0;flex:none;margin-top:14px;padding:14px 24px;border:0;border-radius:14px;
+  background:linear-gradient(#86e62c,#3aa828);color:#06210a;font:800 1rem 'Outfit',sans-serif;letter-spacing:.5px}
+.kd-end .btn-primary.replay-btn{width:100%;margin-top:10px;padding:14px 24px;border:0;border-radius:14px;font:800 1rem 'Outfit',sans-serif}
+#goal-replay{display:block;max-width:420px;margin:0 auto 14px}
+#game-goalguess #goal-replay{max-width:420px}
+#top10-replay{margin:14px 0 0}
+
+/* Bitiş ekranları: Quizball renk ve stili */
+.game-panel .ha-finish,.game-panel .hs-result-card,.game-panel .fe-result,.game-panel .tkn-result,.game-panel .lg-result,
+.game-panel .ik-result,#game-closest #closest-finished-step,.game-panel .t10-over-card,.game-panel .kd-end,.game-panel .win .kk-card,.game-panel .lose .kk-card{
+  padding:32px 20px;text-align:center;border:1px solid #65c92a;border-radius:20px;
+  background:linear-gradient(145deg,#1d2f4a,#111c42 55%);box-shadow:0 0 28px rgba(101,201,42,.25)}
+.game-panel .fe-result,.game-panel .tkn-result,.game-panel .lg-result{margin-top:14px}
+.game-panel .ha-finish-title,.game-panel .hs-result h3,.game-panel .fe-result h3,.game-panel .tkn-result h3,.game-panel .lg-result h3,
+.game-panel .ik-result h3,#game-closest .yk-done,.game-panel .t10-over-card h3,.game-panel .kd-end h3,.game-panel .win .kk-card strong{
+  color:#fffbeb;font-size:1.4rem;font-weight:800}
+.game-panel .hs-result-text strong,.game-panel .fe-result strong,.game-panel .tkn-result p strong,.game-panel .lg-result p strong,
+.game-panel .ik-result p strong,.game-panel .t10-over-card p b,.game-panel .kd-result,.game-panel .win .kk-card span,#game-closest .yk-score dd{color:#86e62c}
+.game-panel .kd-result,#game-closest .yk-stats>div{background:#0f1b40}
+
+/* Kaybedilen turlar ve yanlış uyarıları: kırmızı */
+.game-panel .hs-result.lost .hs-result-card,.game-panel .fe-result.lost,.game-panel .lg-result.lost,.game-panel .lose .kk-card{
+  border:2px solid #ef4444;box-shadow:0 0 28px rgba(239,68,68,.3)}
+.game-panel .hs-result.lost h3,.game-panel .fe-result.lost h3,.game-panel .lg-result.lost h3,.game-panel .lose .kk-card strong{color:#f87171}
+.game-panel .hs-warning,.game-panel .lg-warning{border-color:#ef4444;color:#fecaca}
+.game-panel .ha-feedback.repeat{color:#f87171}
+
+/* Harf Space: bitiş ekranı oyunun önünde */
+.game-panel .hs-result{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;margin:0;padding:14px;
+  border:0;border-radius:24px;background:rgba(7,15,38,.78);backdrop-filter:blur(4px)}
+.hs-result-card{width:100%;max-width:340px;max-height:100%;overflow-y:auto}
+
+/* Puan tabloları: Futbolun Enleri düzeni */
+.game-panel .leaderboard-card.lb{max-width:520px;margin:22px auto 0;text-align:left}
+.game-panel .lb .leaderboard-title{display:flex;justify-content:center;align-items:center;gap:10px}
+.game-panel .leaderboard-table{width:100%;border-collapse:collapse}
+.game-panel .leaderboard-table th:not(:first-child),.game-panel .leaderboard-table td:not(:first-child){text-align:right}
+.game-panel .leaderboard-table td{overflow-wrap:anywhere}
+.game-panel dialog .leaderboard-table th,.game-panel dialog .leaderboard-table td{padding:10px 5px;font-size:.85rem}
+.lb-rank{display:inline-block;width:2em;margin-right:8px;text-align:center;white-space:nowrap}
+
+/* Dönemsel tablolar */
+.period-board ol{list-style:none;padding-left:0}
+.period-board li{justify-content:flex-start;align-items:center}
+.period-board li b{margin-left:auto}
+
+/* Kadroloji: başlık oyun çerçevesinin içinde */
+.game-panel#game-eksikim{padding:24px 10px}
+#game-eksikim>*:not(dialog){max-width:600px;margin-left:auto;margin-right:auto}
+
+/* Hızlı Atak */
+.game-panel .ha-score b{color:#fff}
+.ha-time{position:relative}
+.ha-fly{position:absolute;left:100%;top:4px;margin-left:8px;color:#86e62c;font-size:1.2rem;font-weight:900;white-space:nowrap;pointer-events:none;animation:ha-fly 1.5s ease-out forwards}
+@keyframes ha-fly{0%{opacity:0;transform:translate(0,8px) scale(.7)}20%{opacity:1;transform:translate(6px,0) scale(1.15)}100%{opacity:0;transform:translate(34px,-34px) scale(1)}}
+
+/* Futbolun Enleri */
+.game-panel .fe-topic{color:#fff}
+
+/* Harf Space: oyun ekranı arkada görünsün */
+.game-panel .hs-card:has(.hs-result:not(.hidden)){min-height:440px}
+.game-panel .hs-result{background:rgba(7,15,38,.5);backdrop-filter:blur(1px)}
+.game-panel .hs-result-card{max-width:270px;padding:20px 16px}
+.game-panel .hs-result .hs-actions{margin-top:12px;gap:8px}
+.game-panel .hs-result .hs-actions .btn-primary{margin-top:0;padding:11px 16px}
+.t10-balls .fb-ball{width:21px;height:21px}

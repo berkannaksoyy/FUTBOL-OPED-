@@ -1,5 +1,5 @@
 /* KADROLOJİ (yalnızca bu oyunu etkiler) */
-#game-eksikim{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;width:100%;max-width:620px;margin:0 auto}
+#game-eksikim{width:100%}
 .kd-title{display:grid;grid-template-columns:28px auto 28px;justify-content:center;align-items:center;gap:10px;margin-bottom:16px}
 .kd-title h2{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:900;color:var(--text-main);text-align:center}
 .kd-i{width:28px;height:28px;border-radius:50%;border:2px solid var(--gold-light);background:transparent;color:var(--gold-light);font:800 1rem Outfit,sans-serif;cursor:pointer}
