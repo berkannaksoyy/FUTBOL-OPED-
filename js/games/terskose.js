@@ -17,7 +17,7 @@ let tkRingTimer = null;
 
 const tkEl = id => document.getElementById(id);
 const tkOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
-const tkPendingKey = userId => `terskose_pending_${userId}`;
+const tkPendingKey = userId => `terskose_pending_v2_${userId}`;
 
 function newTersKoseRound() {
   return { owner: tkOwner(), results: [], score: 0, started: false, animating: false };

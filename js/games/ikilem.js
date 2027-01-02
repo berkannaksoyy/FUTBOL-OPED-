@@ -85,7 +85,7 @@ let ikSaving = false;
 
 const ikEl = id => document.getElementById(id);
 const ikOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
-const ikKey = (type, owner) => `ikilem_${type}_v3_${owner}`;
+const ikKey = (type, owner) => `ikilem_${type}_v4_${owner}`;
 function ikRead(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }
 function ikStore(key, value) {
   try {

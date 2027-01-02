@@ -825,7 +825,7 @@ let enlerSaving = false;
 
 const feEl = id => document.getElementById(id);
 const enlerOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
-const enlerPendingKey = userId => `enler_pending_${ENLER_TOPIC}_${userId}`;
+const enlerPendingKey = userId => `enler_pending_v2_${ENLER_TOPIC}_${userId}`;
 
 function newEnlerRound() {
   return { owner: enlerOwner(), squad: {}, slot: "st", bad: null, deadline: null, timeLeft: ENLER_DURATION_MS, over: false, completed: false, checking: false };

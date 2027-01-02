@@ -28,7 +28,7 @@ function wordleOwner() {
   return guestMode ? currentPlayer.username : currentPlayer.id;
 }
 function wordleStoreKey(type, owner) {
-  return `harfspace_${type}_${WORDLE_TARGET_DISPLAY}_${owner}`;
+  return `harfspace_${type}_v2_${WORDLE_TARGET_DISPLAY}_${owner}`;
 }
 function wordleRead(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }

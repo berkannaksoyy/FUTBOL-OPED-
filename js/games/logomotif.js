@@ -21,7 +21,7 @@ const lmEl = id => document.getElementById(id);
 const lmFold = text => String(text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const lmOwner = () => !currentPlayer ? "" : guestMode ? currentPlayer.username : currentPlayer.id;
-const lmKey = (type, owner) => `logomotif_${type}_${LM_ANSWER}_${owner}`;
+const lmKey = (type, owner) => `logomotif_${type}_v2_${LM_ANSWER}_${owner}`;
 function lmRead(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }
 function lmStore(key, value) {
   try {
