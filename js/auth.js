@@ -115,7 +115,7 @@ function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&'
 const nativeFetch = window.fetch.bind(window);
 window.fetch = async function(input, init = {}) {
   const url = typeof input === "string" ? input : input.url;
-  const isScoreWrite = /\/rest\/v1\/[a-z_]*leaderboard\b/i.test(url || "") &&
+  const isScoreWrite = /\/rest\/v1\/[a-z0-9_]*leaderboard\b/i.test(url || "") &&
     String(init.method || (input instanceof Request ? input.method : "GET")).toUpperCase() === "POST";
   if (!isScoreWrite) return nativeFetch(input, init);
   if (guestMode || !currentPlayer || !SUPABASE_CLIENT) return new Response(null, { status: 204 });
