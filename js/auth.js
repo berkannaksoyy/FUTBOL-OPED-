@@ -131,18 +131,8 @@ window.fetch = async function(input, init = {}) {
       { status: 409, headers: { "Content-Type": "application/json" } });
   }
   const response = await nativeFetch(input, { ...init, headers, body: bodyText });
-  if (response.ok) {
-    try {
-      const rows = JSON.parse(bodyText);
-      const records = (Array.isArray(rows) ? rows : [rows]).map(row => ({
-        user_id: currentPlayer.id, username: currentPlayer.username,
-        game: (url.match(/\/rest\/v1\/([^?]+)/) || [,"oyun"])[1],
-        score: Number(row.score ?? row.points ?? row.correct_count ?? (row.avg_diff != null ? Math.max(0, 1000 - Number(row.avg_diff)) : row.total_cm != null ? Math.max(0, 1000 - Number(row.total_cm)) : 0))
-      })).filter(row => Number.isFinite(row.score));
-      if (records.length) await SUPABASE_CLIENT.from("player_scores").insert(records);
-      loadPeriodLeaderboards();
-    } catch (_) { /* Eski oyun kayıt formatı değişmeden kalır. */ }
-  }
+  // Haftalık/aylık/yıllık tablolar veritabanında oyun tablolarından hesaplanır.
+  if (response.ok) loadPeriodLeaderboards();
   return response;
 };
 
@@ -165,6 +155,17 @@ async function hasFirstScore(url, bodyText, headers) {
   } catch (_) { /* Kontrol yapılamazsa veritabanı kuralı geçerli olur. */ }
   return false;
 }
+
+/* Sayfa yenilense veya kapatılıp açılsa da oturum açık kalır. */
+async function restoreSession() {
+  if (!SUPABASE_CLIENT) return;
+  const { data } = await SUPABASE_CLIENT.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return;
+  const profile = await SUPABASE_CLIENT.from("profiles").select("username").eq("id", user.id).single();
+  if (profile.data && !currentPlayer) enterApp({ username: profile.data.username, id: user.id }, false);
+}
+document.addEventListener("DOMContentLoaded", restoreSession);
 
 function updateDailyCountdown() {
   const now = new Date();
